@@ -46,7 +46,7 @@ Các bước:
 
    | Biến | Giá trị |
    |---|---|
-   | `VITE_API_BASE_URL` | `/api` (server hiện dùng `/api/auth`; đổi thành `/api/v1` khi server đổi path) |
+   | `VITE_API_BASE_URL` | `/api/v1` (mặc định; có thể bỏ trống) |
    | `VITE_GOOGLE_CLIENT_ID` | Client ID Google OAuth |
    | `VITE_WS_URL` | `wss://<domain-backend>/ws-chat/websocket` |
 
