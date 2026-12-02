@@ -1,0 +1,24 @@
+{
+  "title": "Hồ sơ",
+  "email": "Email",
+  "emailReadOnly": "Không thể đổi email.",
+  "displayName": "Tên hiển thị",
+  "bio": "Giới thiệu",
+  "bioPlaceholder": "Giới thiệu đôi chút về bạn",
+  "bioCounter": "{{count}}/{{max}}",
+  "save": "Lưu thay đổi",
+  "saving": "Đang lưu...",
+  "saved": "Đã cập nhật hồ sơ",
+  "signOut": "Đăng xuất",
+  "validation": {
+    "displayNameRequired": "Hãy nhập tên hiển thị.",
+    "displayNameLength": "Tên hiển thị dài từ 2 đến 50 ký tự.",
+    "bioMax": "Giới thiệu tối đa 160 ký tự."
+  },
+  "unsaved": {
+    "title": "Bỏ các thay đổi?",
+    "body": "Bạn có thay đổi chưa lưu. Nếu rời đi bây giờ, chúng sẽ mất.",
+    "stay": "Ở lại",
+    "discard": "Bỏ thay đổi"
+  }
+}

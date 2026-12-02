@@ -10,5 +10,9 @@
   "GOOGLE_TOKEN_INVALID": "Could not verify your Google account. Please try again.",
   "ACCOUNT_LINK_REQUIRED": "This email is registered with a password. Sign in with your password first to link Google.",
   "NETWORK_ERROR": "Cannot reach the server. Check your connection and try again.",
-  "INTERNAL_ERROR": "Something went wrong. Please try again."
+  "INTERNAL_ERROR": "Something went wrong. Please try again.",
+  "NOT_FOUND": "Not found. It may have been handled already.",
+  "ALREADY_FRIENDS": "You are already friends.",
+  "REQUEST_EXISTS": "A friend request is already pending.",
+  "FRIEND_REQUEST_LIMIT": "You have reached the daily friend request limit. Try again tomorrow."
 }

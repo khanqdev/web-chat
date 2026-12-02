@@ -44,6 +44,7 @@ src/mocks/          MSW handlers matching the contract
 - Server data lives in TanStack Query; Zustand only for client state. Realtime events patch the query cache, they don't refetch.
 - Every user-facing string is an i18n key in both `vi` and `en`. Errors render as `t('errors.<CODE>')`.
 - Use `@/` imports, existing components and helpers before adding new ones. Liquid glass only on frames (`GlassPanel`), not on message bubbles.
+- Sizes in rem, never px (Tailwind scale or `[x rem]`; 1rem = 16px). Round odd px to the nearest 0.25rem, ties down: 19px → 1.25rem, 22px → 1.25rem, 25px → 1.5rem, 68px → 4.25rem. Exceptions: 1px borders/hairlines and media queries.
 - Handle loading, empty and error states. Keep accessibility (labels, focus, reduced motion).
 
 ## Git workflow

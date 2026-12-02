@@ -10,5 +10,16 @@
     "title": "Xin chào, {{name}}",
     "description": "Bạn đã đăng nhập. Khung chat sẽ được xây dựng ở bước tiếp theo.",
     "logout": "Đăng xuất"
-  }
+  },
+  "nav": {
+    "messages": "Tin nhắn",
+    "contacts": "Danh bạ",
+    "settings": "Cài đặt",
+    "requestsBadge": "{{count}} lời mời kết bạn đang chờ"
+  },
+  "connection": {
+    "paused": "Cập nhật trực tiếp đang tạm dừng. Đang kết nối lại...",
+    "statusLabel": "Trạng thái kết nối"
+  },
+  "cancel": "Huỷ"
 }

@@ -4,8 +4,10 @@ import { decodeIdToken } from '@/lib/google-identity'
 import type { AuthResponse, Me, RegisterRequest, RegisterResponse } from '@/types/api'
 
 import { DEMO_ACCOUNT, demoUser, makeUser, MOCK_OTP } from './data'
+import { friendHandlers } from './friends'
+import { userHandlers } from './users'
+import { BASE, error, registerToken } from './util'
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
 const SEC = 1000
 const MIN = 60 * SEC
 
@@ -33,14 +35,11 @@ const passwordResets = new Map<string, Omit<PendingSignup, 'request'>>()
 let loginFailed = 0
 let loginLockedUntil = 0
 
-const error = (status: number, code: string, details?: Record<string, unknown>) =>
-  HttpResponse.json({ error: { code, message: code, details } }, { status })
-
-const authResponse = (user: Me): AuthResponse => ({
-  accessToken: `mock.${crypto.randomUUID()}`,
-  accessTokenExpiresIn: 900,
-  user,
-})
+const authResponse = (user: Me): AuthResponse => {
+  const accessToken = `mock.${crypto.randomUUID()}`
+  registerToken(accessToken, user)
+  return { accessToken, accessTokenExpiresIn: 900, user }
+}
 
 function sendOtp(email: string, signup: PendingSignup): RegisterResponse {
   const now = Date.now()
@@ -238,4 +237,7 @@ export const handlers = [
   http.post(`${BASE}/auth/refresh`, () => error(401, 'TOKEN_EXPIRED')),
 
   http.post(`${BASE}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+
+  ...userHandlers,
+  ...friendHandlers,
 ]

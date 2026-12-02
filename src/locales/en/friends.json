@@ -1,0 +1,55 @@
+{
+  "tabs": {
+    "friends": "Friends",
+    "requests": "Requests",
+    "add": "Add friend"
+  },
+  "friends": {
+    "empty": "You have no friends yet. Find someone by their email.",
+    "emptyCta": "Add a friend",
+    "loadMore": "Load more",
+    "unfriend": "Unfriend",
+    "unfriendTitle": "Unfriend?",
+    "unfriendBody": "{{name}} will be removed from your friends. You can add them again later.",
+    "unfriended": "Friend removed"
+  },
+  "requests": {
+    "received": "Received",
+    "sent": "Sent",
+    "emptyReceived": "No pending requests",
+    "emptySent": "You have not sent any requests",
+    "accept": "Accept",
+    "decline": "Decline",
+    "withdraw": "Withdraw",
+    "accepted": "You are now friends with {{name}}",
+    "sentAt": "Sent {{time}}"
+  },
+  "search": {
+    "label": "Friend's email",
+    "placeholder": "name@example.com",
+    "submit": "Search",
+    "notFound": "No user found.",
+    "retry": "Try again",
+    "validation": {
+      "emailInvalid": "Enter a valid email address."
+    }
+  },
+  "relation": {
+    "add": "Add friend",
+    "friends": "Friends",
+    "requestSent": "Request sent",
+    "self": "This is you"
+  },
+  "limit": {
+    "retryIn": "You have reached the friend request limit. Try again in about {{hours}} hours."
+  },
+  "nowFriends": "You are now friends",
+  "loadError": "Could not load the list.",
+  "retry": "Retry",
+  "aria": {
+    "acceptFrom": "Accept request from {{name}}",
+    "declineFrom": "Decline request from {{name}}",
+    "withdrawTo": "Withdraw request to {{name}}",
+    "unfriend": "Unfriend {{name}}"
+  }
+}

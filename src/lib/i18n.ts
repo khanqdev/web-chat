@@ -4,9 +4,13 @@ import { initReactI18next } from 'react-i18next'
 import authEn from '@/locales/en/auth.json'
 import commonEn from '@/locales/en/common.json'
 import errorsEn from '@/locales/en/errors.json'
+import friendsEn from '@/locales/en/friends.json'
+import profileEn from '@/locales/en/profile.json'
 import authVi from '@/locales/vi/auth.json'
 import commonVi from '@/locales/vi/common.json'
 import errorsVi from '@/locales/vi/errors.json'
+import friendsVi from '@/locales/vi/friends.json'
+import profileVi from '@/locales/vi/profile.json'
 
 export const LANGUAGES = ['vi', 'en'] as const
 export type Language = (typeof LANGUAGES)[number]
@@ -14,8 +18,8 @@ export type Language = (typeof LANGUAGES)[number]
 const STORAGE_KEY = 'language'
 
 export const resources = {
-  vi: { common: commonVi, auth: authVi, errors: errorsVi },
-  en: { common: commonEn, auth: authEn, errors: errorsEn },
+  vi: { common: commonVi, auth: authVi, errors: errorsVi, profile: profileVi, friends: friendsVi },
+  en: { common: commonEn, auth: authEn, errors: errorsEn, profile: profileEn, friends: friendsEn },
 } as const
 
 function readStoredLanguage(): Language {
@@ -33,7 +37,7 @@ void i18n.use(initReactI18next).init({
   lng: readStoredLanguage(),
   fallbackLng: 'vi',
   defaultNS: 'common',
-  ns: ['common', 'auth', 'errors'],
+  ns: ['common', 'auth', 'errors', 'profile', 'friends'],
   interpolation: { escapeValue: false },
 })
 

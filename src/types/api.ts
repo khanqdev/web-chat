@@ -47,3 +47,25 @@ export type ApiErrorBody = {
     details?: Record<string, unknown>
   }
 }
+
+export type UserSummary = Pick<Me, 'id' | 'displayName' | 'avatarUrl'>
+
+export type FriendRequest = {
+  id: string
+  from: UserSummary
+  to: UserSummary
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled'
+  createdAt: string
+}
+
+export type RelationStatus = 'none' | 'friend' | 'outgoing_request' | 'incoming_request' | 'self'
+
+/** Danh sách phân trang cursor (contract mục 0) */
+export type Page<T> = { items: T[]; nextCursor: string | null }
+
+export type UserSearchResult = { user: UserSummary; relation: RelationStatus; requestId: string | null }
+
+export type UpdateMeRequest = { displayName?: string; bio?: string | null }
+
+/** Vỏ sự kiện trên /user/queue/events (contract mục 3.3) */
+export type RealtimeEvent = { type: string; ts: string; data: unknown }

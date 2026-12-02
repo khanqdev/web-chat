@@ -1,0 +1,24 @@
+{
+  "title": "Profile",
+  "email": "Email",
+  "emailReadOnly": "Your email cannot be changed.",
+  "displayName": "Display name",
+  "bio": "Bio",
+  "bioPlaceholder": "Tell people a little about you",
+  "bioCounter": "{{count}}/{{max}}",
+  "save": "Save changes",
+  "saving": "Saving...",
+  "saved": "Profile updated",
+  "signOut": "Sign out",
+  "validation": {
+    "displayNameRequired": "Enter your display name.",
+    "displayNameLength": "Display name must be 2 to 50 characters.",
+    "bioMax": "Bio must be at most 160 characters."
+  },
+  "unsaved": {
+    "title": "Discard changes?",
+    "body": "You have unsaved changes. If you leave now they will be lost.",
+    "stay": "Stay",
+    "discard": "Discard"
+  }
+}
