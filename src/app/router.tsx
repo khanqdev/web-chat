@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect, type LoaderFunctionArgs } from 'react-router'
 
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyOtpPage } from '@/features/auth'
+import { ProfilePage } from '@/features/profile'
 import { refreshSession } from '@/lib/http'
 import { useSession } from '@/stores/session'
 
@@ -44,7 +45,7 @@ export const createAppRouter = () =>
         { path: '/', element: <HomePage /> },
         { path: '/contacts/:tab?', element: <p>…</p> },
         { path: '/settings', loader: () => redirect('/settings/profile') },
-        { path: '/settings/profile', element: <p>…</p> },
+        { path: '/settings/profile', element: <ProfilePage /> },
       ],
     },
     { path: '*', loader: () => redirect('/') },
