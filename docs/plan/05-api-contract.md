@@ -1,6 +1,8 @@
-# Web Chat – API Contract MVP (v0.2)
+# Web Chat – API Contract MVP (v0.3)
 
 _Người lập: Claude (Senior PM) · Ngày: 2026-09-26 · Phạm vi: MVP gọn (120 SP) · Backend: Java (Spring Boot, giả định) + MongoDB · Frontend: React + shadcn/ui_
+
+> **v0.3 (S4) – hồ sơ, bạn bè, realtime.** Các chỗ đổi/chốt thêm được đánh dấu **[v0.3]** để backend tìm nhanh: mục 2.2 (PATCH `/users/me`, `/users/search`), 2.3 (toàn bộ bạn bè, B1–B9), 3 (CONNECT, ERROR frame, heartbeat, C1–C6), 3.3 (`friend.*`), 4 (thêm bio, lời mời 24 giờ trượt), 5 (không thêm mã lỗi mới). Không đổi cấu trúc DTO đã có; chỉ thêm `requestId` vào kết quả tìm kiếm.
 
 Tài liệu này là "hợp đồng" giữa frontend và backend để hai bên làm song song. Mọi thay đổi phải được cập nhật ở đây trước khi code.
 
@@ -262,30 +264,66 @@ Môi trường dev chạy frontend (Vite) và backend khác cổng: dùng proxy 
 | Method | Path | Mô tả | Story |
 |---|---|---|---|
 | GET | `/users/me` | Thông tin của tôi | M2-01 |
-| PATCH | `/users/me` | Sửa `displayName`, `bio`, `avatarFileId` | M2-01 |
+| PATCH | `/users/me` | Sửa `displayName`, `bio`, `avatarFileId` **[v0.3]** | M2-01 |
 | PATCH | `/users/me/settings` | Sửa `language`, `theme`, `whoCanMessage`, `soundEnabled` | M16-01…04 |
-| GET | `/users/search?email=` | Tìm người bằng email **khớp chính xác** | M2-02 |
+| GET | `/users/search?email=` | Tìm người bằng email **khớp chính xác** **[v0.3]** | M2-02 |
 | GET | `/users/{userId}` | Hồ sơ công khai + quan hệ với tôi | M2-02 |
+
+**[v0.3] `GET /users/me`** → `200 Me` (gồm `bio`, `null` khi trống).
+
+**[v0.3] `PATCH /users/me`** – body là partial:
+
+```http
+PATCH /users/me
+{ "displayName"?: string, "bio"?: string | null }
+→ 200 Me
+✗ 400 VALIDATION_FAILED { "details": { "fields": ["displayName"] } }   (tên trường lấy từ body: "displayName" và/hoặc "bio")
+```
+
+- Server `trim` cả hai trường. `displayName`: 2–50 ký tự sau trim. `bio`: 0–160 ký tự sau trim; chuỗi rỗng, toàn khoảng trắng hoặc `null` đều lưu thành `null`.
+- Độ dài tính theo `String.length()` của Java (đơn vị UTF-16), trùng với `.length` của JS nên client và server đếm giống nhau. Cho phép `\n`; không diễn giải markup.
+- Trường lạ bị bỏ qua (kể cả `avatarFileId` cho tới khi làm M5).
+
+**[v0.3] `GET /users/search?email=`**
 
 ```http
 GET /users/search?email=phuongha@email.com
-→ 200 { "user": UserSummary, "relation": RelationStatus }
-✗ 404 NOT_FOUND  (không có, hoặc người đó ẩn khỏi tìm kiếm)
+→ 200 { "user": UserSummary, "relation": RelationStatus, "requestId": string | null }
+✗ 400 VALIDATION_FAILED { "details": { "fields": ["email"] } }   (email sai định dạng)
+✗ 404 NOT_FOUND  (không có, hoặc người đó ẩn khỏi tìm kiếm; hai trường hợp phải trả body giống hệt nhau)
+✗ 429 RATE_LIMITED  (khuyến nghị: 20 lần/phút/người, chống dò email)
 ```
+
+- `email` bắt buộc, `trim`, khớp chính xác và không phân biệt hoa thường.
+- `requestId` = id lời mời đang chờ khi `relation` là `incoming_request` hoặc `outgoing_request`, còn lại là `null` (client cần id này để Thu hồi / Đồng ý / Từ chối).
+- Tìm chính email của mình → `200` với `relation: "self"`.
 
 ### 2.3 Bạn bè (M2)
 
 | Method | Path | Mô tả | Story |
 |---|---|---|---|
-| GET | `/friends?cursor=&limit=` | Danh sách bạn bè (sắp theo tên) | M2-05 |
-| DELETE | `/friends/{userId}` | Huỷ kết bạn | M2-05 |
-| GET | `/friend-requests?direction=incoming\|outgoing` | Lời mời đã nhận / đã gửi (đang chờ) | M2-03, M2-04 |
-| POST | `/friend-requests` | Gửi lời mời `{ "toUserId": "..." }` | M2-03 |
-| POST | `/friend-requests/{id}/accept` | Đồng ý | M2-04 |
-| POST | `/friend-requests/{id}/decline` | Từ chối | M2-04 |
-| DELETE | `/friend-requests/{id}` | Thu hồi lời mời mình đã gửi | M2-03 |
+| GET | `/friends?cursor=&limit=` | Danh sách bạn bè (sắp theo tên) **[v0.3]** | M2-05 |
+| DELETE | `/friends/{userId}` | Huỷ kết bạn **[v0.3]** | M2-05 |
+| GET | `/friend-requests?direction=incoming\|outgoing&cursor=&limit=` | Lời mời đã nhận / đã gửi (đang chờ) **[v0.3]** | M2-03, M2-04 |
+| POST | `/friend-requests` | Gửi lời mời `{ "toUserId": "..." }` **[v0.3]** | M2-03 |
+| POST | `/friend-requests/{id}/accept` | Đồng ý **[v0.3]** | M2-04 |
+| POST | `/friend-requests/{id}/decline` | Từ chối **[v0.3]** | M2-04 |
+| DELETE | `/friend-requests/{id}` | Thu hồi lời mời mình đã gửi **[v0.3]** | M2-03 |
 
-Quy tắc: gửi cho người đã gửi lời mời cho mình → tự chấp nhận luôn. ✗ `409 ALREADY_FRIENDS` · `409 REQUEST_EXISTS` · `429 FRIEND_REQUEST_LIMIT` (30/ngày).
+Quy tắc: gửi cho người đã gửi lời mời cho mình → tự chấp nhận luôn. ✗ `409 ALREADY_FRIENDS` · `409 REQUEST_EXISTS` · `429 FRIEND_REQUEST_LIMIT` (30 lời mời / 24 giờ trượt).
+
+**[v0.3] Chi tiết (B1–B9):**
+
+- **B1** `GET /friends?cursor=&limit=` → `200 { "items": UserSummary[], "nextCursor": string | null }`. Sắp theo `displayName` tăng dần, không phân biệt hoa thường và dấu (collation tiếng Việt), đồng hạng thì theo `id`. `limit` mặc định 20, tối đa 100 (lớn hơn thì cắt về 100). Cursor sai → `400 VALIDATION_FAILED { fields: ["cursor"] }`.
+- **B2** `DELETE /friends/{userId}` → `204`, idempotent (không phải bạn vẫn `204`). Không gửi sự kiện cho người kia trong S4.
+- **B3** `GET /friend-requests?direction=incoming|outgoing&cursor=&limit=`: `direction` bắt buộc (thiếu/sai → `400 VALIDATION_FAILED { fields: ["direction"] }`). Chỉ trả `status = "pending"`, dạng `{ "items": FriendRequest[], "nextCursor": string | null }`, `createdAt` mới nhất trước, `limit` như B1 (client xin 100).
+- **B4** `POST /friend-requests { "toUserId" }` → `201 FriendRequest`. `status` là `"pending"`, hoặc `"accepted"` khi người kia đã có lời mời đang chờ gửi cho mình (tự chấp nhận): tạo quan hệ bạn bè, đóng lời mời ngược lại, và gửi `friend.accepted { user: me }` cho người gửi ban đầu. Lỗi: `409 ALREADY_FRIENDS` · `409 REQUEST_EXISTS` (mình đã có lời mời đang chờ tới họ) · `404 NOT_FOUND` (người dùng không tồn tại) · `400 VALIDATION_FAILED { fields: ["toUserId"] }` (id sai định dạng hoặc là chính mình) · `429 FRIEND_REQUEST_LIMIT`. Hai người gửi cùng lúc vẫn chỉ tạo đúng một quan hệ bạn bè (khoá theo cặp user).
+- **B5** Giới hạn 30 là đếm **24 giờ trượt** số lời mời đã tạo (tự chấp nhận cũng tính; thu hồi/từ chối không hoàn lại). `429 FRIEND_REQUEST_LIMIT` bắt buộc có header `Retry-After` (giây tới khi trống một suất) và `details.retryAfterSec` cùng giá trị, giống `RATE_LIMITED` ở mục 0.
+- **B6** `POST /friend-requests/{id}/accept` → `200 FriendRequest` (`status: "accepted"`); chỉ người nhận. Gửi `friend.accepted { user: người đồng ý }` cho người gửi.
+- **B7** `POST /friend-requests/{id}/decline` → `204`; chỉ người nhận; không có sự kiện.
+- **B8** `DELETE /friend-requests/{id}` → `204`; chỉ người gửi; không có sự kiện.
+- **B9** Với B6–B8: id không tồn tại, không phải của mình, hoặc không còn `pending` (đã đồng ý/từ chối/thu hồi) → `404 NOT_FOUND` (không thêm mã lỗi, không lộ thông tin). Sau khi từ chối hoặc thu hồi, người gửi được gửi lời mời mới (vẫn chịu B5).
+- `FriendRequest.status` có thể là `"accepted"` trong response của `POST` và `accept`.
 
 ### 2.4 Hội thoại & nhóm (M3, M4)
 
@@ -397,10 +435,10 @@ Nội dung push: `{ "type": "message.new", "conversationId", "title": "<tên ng�
 
 | Hạng mục | Giá trị |
 |---|---|
-| Endpoint | `wss://<domain>/ws` (STOMP 1.2 trên WebSocket thuần, không dùng SockJS) |
-| Xác thực | Header `Authorization: Bearer <accessToken>` trong frame `CONNECT`. Token hết hạn → server đóng kết nối với lỗi `TOKEN_EXPIRED`, client refresh rồi kết nối lại |
-| Heartbeat | `10000,10000` (10 giây) |
-| Kênh nhận | Client **chỉ** subscribe `/user/queue/events` (mọi sự kiện) và `/user/queue/acks` (xác nhận gửi tin) |
+| Endpoint | `wss://<domain>/ws` (STOMP 1.2 trên WebSocket thuần, không dùng SockJS) **[v0.3]**: `registry.addEndpoint("/ws")` không gọi `.withSockJS()`; origin cho phép là domain web (dev đi qua proxy Vite, cùng origin). Endpoint cũ `/ws-chat` (SockJS) có thể giữ tới sprint chat, frontend không dùng |
+| Xác thực | Header `Authorization: Bearer <accessToken>` trong frame `CONNECT` (frontend gửi lại ở mỗi lần kết nối, token không nằm trên URL). Token hết hạn → server đóng kết nối với lỗi `TOKEN_EXPIRED`, client refresh rồi kết nối lại. **[v0.3]** `ChannelInterceptor` kiểm tra token và đặt `Principal` = userId để `convertAndSendToUser(userId, "/queue/events", ...)` tới mọi phiên của user. Thiếu/sai token: frame STOMP `ERROR` với header `message: UNAUTHORIZED` rồi đóng. Token hết hạn: `ERROR` với `message: TOKEN_EXPIRED` rồi đóng. Cả hai có body JSON `{ "error": { "code": "<cùng mã>" } }`. Khi phiên đang kết nối mà access token qua `exp`, server cũng gửi `ERROR TOKEN_EXPIRED` rồi đóng |
+| Heartbeat | `10000,10000` (10 giây) **[v0.3]** cần `TaskScheduler` cho simple broker |
+| Kênh nhận | Client **chỉ** subscribe `/user/queue/events` (mọi sự kiện) và `/user/queue/acks` (xác nhận gửi tin). **[v0.3]** Subscribe destination khác bị từ chối bằng `ERROR` |
 
 ### 3.1 Client → Server (`SEND`)
 
@@ -440,9 +478,11 @@ Mọi sự kiện có chung vỏ:
 | `conversation.created` | `Conversation` | Thành viên được thêm vào hội thoại mới |
 | `conversation.updated` | `Conversation` | Mọi thành viên (đổi tên, ảnh, thành viên, tắt thông báo…) |
 | `conversation.removed` | `{ conversationId, reason: "left" \| "removed" }` | Người rời/bị xoá khỏi nhóm |
-| `friend.requested` | `FriendRequest` | Người nhận lời mời |
-| `friend.accepted` | `{ user: UserSummary }` | Người gửi lời mời |
+| `friend.requested` | `FriendRequest` (`status: "pending"`) | Người nhận lời mời, mọi thiết bị **[v0.3]** |
+| `friend.accepted` | `{ user: UserSummary }` | Người gửi lời mời, mọi thiết bị; cũng gửi khi tự chấp nhận (B4) **[v0.3]** |
 | `settings.updated` | `UserSettings` | Các thiết bị khác của chính mình (đồng bộ theme, ngôn ngữ) |
+
+**[v0.3] Quyết định S4 (C5, C6):** sự kiện không được phát lại sau khi kết nối lại; frontend refetch các danh sách REST nên REST luôn phải phản ánh trạng thái thật. Không có sự kiện mới cho huỷ kết bạn, từ chối, thu hồi hay đồng bộ giữa các tab: người dùng thấy thay đổi ở lần refetch kế tiếp (focus tab / kết nối lại), thao tác với lời mời cũ trả `404 NOT_FOUND` (B9). Nếu cần sau này thì thêm sự kiện mới, không đổi cấu trúc cũ (gợi ý: `friend.removed { userId }`, `friend-request.cancelled { requestId }`).
 
 ### 3.4 Kết nối lại và bù tin
 
@@ -475,7 +515,7 @@ Client A                    Server                          Client B (2 thiết 
 |---|---|---|
 | Độ dài tin nhắn | 5.000 ký tự | `VALIDATION_FAILED` |
 | Tốc độ gửi tin | 20 tin / 10 giây / người → chặn 30 giây | `RATE_LIMITED` |
-| Lời mời kết bạn | 30 / ngày | `FRIEND_REQUEST_LIMIT` |
+| Lời mời kết bạn | 30 / 24 giờ trượt, kèm `Retry-After` **[v0.3]** | `FRIEND_REQUEST_LIMIT` |
 | Thành viên nhóm | 3 – 100 | `GROUP_TOO_SMALL`, `GROUP_FULL` |
 | File | 100MB; avatar 5MB; 20 ảnh/tin | `FILE_TOO_LARGE` |
 | Thu hồi | trong 24 giờ | `RECALL_WINDOW_EXPIRED` |
@@ -483,6 +523,7 @@ Client A                    Server                          Client B (2 thiết 
 | Gửi lại OTP | 5 lần / giờ, cách nhau ≥ 60 giây | `RATE_LIMITED` |
 | OTP | 6 số, hết hạn sau 5 phút, sai 5 lần → khoá 15 phút | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED` |
 | Tên hiển thị | 2 – 50 ký tự | `VALIDATION_FAILED` |
+| Bio | 160 ký tự **[v0.3]** | `VALIDATION_FAILED` |
 
 ## 5. Danh sách mã lỗi
 
@@ -516,7 +557,7 @@ Client A                    Server                          Client B (2 thiết 
 | `CONVERSATION_DISSOLVED` | 422 | Nhóm đã giải tán |
 | `RECALL_WINDOW_EXPIRED` | 422 | Quá 24 giờ, không thu hồi được |
 | `AUTH_LOCKED` | 423 | Tạm khoá đăng nhập; `details.retryAfterSec` |
-| `FRIEND_REQUEST_LIMIT` | 429 | Quá 30 lời mời trong ngày |
+| `FRIEND_REQUEST_LIMIT` | 429 | Quá 30 lời mời trong 24 giờ; `details.retryAfterSec` + header `Retry-After` **[v0.3]** |
 | `RATE_LIMITED` | 429 | Thao tác quá nhanh; `details.retryAfterSec` |
 | `INTERNAL_ERROR` | 500 | Lỗi hệ thống |
 
