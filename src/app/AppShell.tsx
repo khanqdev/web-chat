@@ -20,7 +20,7 @@ function RailLink({ to, label, children }: { to: string; label: string; children
       title={label}
       className={({ isActive }) =>
         cn(
-          'relative grid size-11 place-items-center rounded-[0.875rem] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring',
+          'relative grid size-11 place-items-center rounded-[0.875rem] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring',
           isActive && 'bg-glass-strong text-foreground',
         )
       }
