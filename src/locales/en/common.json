@@ -10,5 +10,15 @@
     "title": "Hello, {{name}}",
     "description": "You are signed in. The chat screen comes next.",
     "logout": "Sign out"
+  },
+  "nav": {
+    "messages": "Messages",
+    "contacts": "Contacts",
+    "settings": "Settings",
+    "requestsBadge": "{{count}} pending friend requests"
+  },
+  "connection": {
+    "paused": "Live updates paused. Reconnecting...",
+    "statusLabel": "Connection status"
   }
 }

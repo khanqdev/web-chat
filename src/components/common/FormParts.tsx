@@ -10,7 +10,7 @@ type FormFieldProps = {
   label: string
   /** Khoá i18n (trong namespace `ns`) của lỗi validate */
   error?: string
-  ns?: 'auth'
+  ns?: 'auth' | 'profile' | 'friends'
   children: ReactNode
 }
 

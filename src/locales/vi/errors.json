@@ -10,5 +10,9 @@
   "GOOGLE_TOKEN_INVALID": "Không xác thực được tài khoản Google. Vui lòng thử lại.",
   "ACCOUNT_LINK_REQUIRED": "Email này đã đăng ký bằng mật khẩu. Hãy đăng nhập bằng mật khẩu trước để liên kết Google.",
   "NETWORK_ERROR": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
-  "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  "INTERNAL_ERROR": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "NOT_FOUND": "Không tìm thấy. Có thể nội dung này đã được xử lý.",
+  "ALREADY_FRIENDS": "Hai bạn đã là bạn bè.",
+  "REQUEST_EXISTS": "Đã có lời mời kết bạn đang chờ.",
+  "FRIEND_REQUEST_LIMIT": "Bạn đã đạt giới hạn lời mời kết bạn trong ngày. Hãy thử lại vào ngày mai."
 }

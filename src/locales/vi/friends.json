@@ -1,0 +1,55 @@
+{
+  "tabs": {
+    "friends": "Bạn bè",
+    "requests": "Lời mời",
+    "add": "Thêm bạn"
+  },
+  "friends": {
+    "empty": "Bạn chưa có người bạn nào. Hãy tìm người khác bằng email.",
+    "emptyCta": "Thêm bạn",
+    "loadMore": "Xem thêm",
+    "unfriend": "Huỷ kết bạn",
+    "unfriendTitle": "Huỷ kết bạn?",
+    "unfriendBody": "{{name}} sẽ bị xoá khỏi danh sách bạn bè. Bạn có thể kết bạn lại sau.",
+    "unfriended": "Đã huỷ kết bạn"
+  },
+  "requests": {
+    "received": "Đã nhận",
+    "sent": "Đã gửi",
+    "emptyReceived": "Không có lời mời nào đang chờ",
+    "emptySent": "Bạn chưa gửi lời mời nào",
+    "accept": "Đồng ý",
+    "decline": "Từ chối",
+    "withdraw": "Thu hồi",
+    "accepted": "Bạn và {{name}} đã là bạn bè",
+    "sentAt": "Đã gửi {{time}}"
+  },
+  "search": {
+    "label": "Email của bạn bè",
+    "placeholder": "ten@example.com",
+    "submit": "Tìm",
+    "notFound": "Không tìm thấy người dùng.",
+    "retry": "Thử lại",
+    "validation": {
+      "emailInvalid": "Hãy nhập địa chỉ email hợp lệ."
+    }
+  },
+  "relation": {
+    "add": "Thêm bạn",
+    "friends": "Bạn bè",
+    "requestSent": "Đã gửi lời mời",
+    "self": "Đây là bạn"
+  },
+  "limit": {
+    "retryIn": "Bạn đã đạt giới hạn lời mời kết bạn. Hãy thử lại sau khoảng {{hours}} giờ."
+  },
+  "nowFriends": "Hai bạn đã là bạn bè",
+  "loadError": "Không tải được danh sách.",
+  "retry": "Thử lại",
+  "aria": {
+    "acceptFrom": "Đồng ý lời mời của {{name}}",
+    "declineFrom": "Từ chối lời mời của {{name}}",
+    "withdrawTo": "Thu hồi lời mời gửi {{name}}",
+    "unfriend": "Huỷ kết bạn với {{name}}"
+  }
+}
