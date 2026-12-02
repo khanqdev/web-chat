@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Outlet } from 'react-router'
 
 import { AuroraBackground } from '@/components/common/AuroraBackground'
+import { ConnectionBanner } from '@/components/common/ConnectionBanner'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { Toaster } from '@/components/ui/sonner'
-import { useIncomingRequestCount } from '@/features/friends'
+import { friendEventHandlers, useIncomingRequestCount } from '@/features/friends'
+import { useRealtime } from '@/lib/realtime'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/stores/session'
 
@@ -48,6 +50,7 @@ function RequestsBadge() {
 export function AppShell() {
   const { t } = useTranslation()
   const signedIn = useSession((s) => !!s.accessToken)
+  useRealtime(friendEventHandlers)
 
   // Refresh thất bại ở bất kỳ đâu sẽ xoá phiên → về đăng nhập
   if (!signedIn) return <Navigate to="/login" replace />
@@ -55,6 +58,7 @@ export function AppShell() {
   return (
     <div className="relative flex h-dvh flex-col-reverse md:flex-row">
       <AuroraBackground />
+      <ConnectionBanner />
       <nav className="glass relative z-10 flex shrink-0 items-center justify-around gap-2 px-2 py-2 md:w-17 md:flex-col md:justify-start md:rounded-none md:px-0 md:py-4">
         <RailLink to="/" label={t('nav.messages')}>
           <MessageCircle className="size-5" />
