@@ -6,6 +6,7 @@ import { Navigate, NavLink, Outlet } from 'react-router'
 import { AuroraBackground } from '@/components/common/AuroraBackground'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { Toaster } from '@/components/ui/sonner'
+import { useIncomingRequestCount } from '@/features/friends'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/stores/session'
 
@@ -27,6 +28,22 @@ function RailLink({ to, label, children }: { to: string; label: string; children
   )
 }
 
+/** Tách riêng để query chỉ chạy khi đã đăng nhập (AppShell trả về sớm khi mất phiên) */
+function RequestsBadge() {
+  const { t } = useTranslation()
+  const incoming = useIncomingRequestCount()
+  if (incoming === 0) return null
+  return (
+    <span
+      role="img"
+      aria-label={t('nav.requestsBadge', { count: incoming })}
+      className="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-4 text-primary-foreground"
+    >
+      {incoming > 99 ? '99+' : incoming}
+    </span>
+  )
+}
+
 /** Khung ứng dụng sau đăng nhập: thanh icon bên trái (dưới cùng khi màn hẹp) + nội dung */
 export function AppShell() {
   const { t } = useTranslation()
@@ -44,6 +61,7 @@ export function AppShell() {
         </RailLink>
         <RailLink to="/contacts" label={t('nav.contacts')}>
           <Users className="size-5" />
+          <RequestsBadge />
         </RailLink>
         <ThemeToggle className="size-11 md:mt-auto" />
         <RailLink to="/settings/profile" label={t('nav.settings')}>

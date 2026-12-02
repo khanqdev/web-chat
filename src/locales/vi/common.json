@@ -20,5 +20,6 @@
   "connection": {
     "paused": "Cập nhật trực tiếp đang tạm dừng. Đang kết nối lại...",
     "statusLabel": "Trạng thái kết nối"
-  }
+  },
+  "cancel": "Huỷ"
 }

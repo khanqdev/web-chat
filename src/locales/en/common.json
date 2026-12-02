@@ -20,5 +20,6 @@
   "connection": {
     "paused": "Live updates paused. Reconnecting...",
     "statusLabel": "Connection status"
-  }
+  },
+  "cancel": "Cancel"
 }
