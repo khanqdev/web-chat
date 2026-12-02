@@ -6,7 +6,7 @@ Decisions already approved by Kam: no avatar upload (initials placeholder); bio 
 
 ## 1. Layout and routes
 
-Today `/` is a temporary `HomePage`. S4 adds the first real piece of the shell from `Main.dc.html`: a 68px icon rail (Messages, Contacts, theme toggle, Settings) on the left, content on the right. The 330px conversation column is not built until the chat sprint.
+Today `/` is a temporary `HomePage`. S4 adds the first real piece of the shell from `Main.dc.html`: a 4.25rem icon rail (Messages, Contacts, theme toggle, Settings) on the left, content on the right. The 20.5rem conversation column is not built until the chat sprint.
 
 ```
 ┌────┬──────────────────────────────────────────────┐
@@ -27,7 +27,7 @@ Today `/` is a temporary `HomePage`. S4 adds the first real piece of the shell f
 
 Router change: one layout route `{ loader: requireAuth, element: <AppShell/>, children: [...] }` replaces the current `requireAuth` group. `AppShell` (in `src/app/AppShell.tsx`) renders `AuroraBackground` once, the rail, `ConnectionBanner`, `<Outlet/>`, the Sonner `<Toaster/>`, and calls `useRealtime(...)` (section 5). It also redirects to `/login` when `accessToken` becomes null (forced sign-out after a failed refresh).
 
-Visual language: `login-spec.md` tokens. `GlassPanel` for the frame only; rows are plain (no glass). Inputs 46px / radius 14, primary action `Button variant="gradient"`, errors in `danger` / `danger-soft`. Light and dark come from existing CSS variables.
+Visual language: `login-spec.md` tokens. `GlassPanel` for the frame only; rows are plain (no glass). Inputs 2.75rem / radius 0.75rem, primary action `Button variant="gradient"`, errors in `danger` / `danger-soft`. Light and dark come from existing CSS variables.
 
 ### Contacts screen (`ContactsPage`)
 
