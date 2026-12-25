@@ -9,6 +9,11 @@ import { createStompTransport, type Transport } from './client'
 
 export type Handler = (data: unknown, qc: QueryClient) => void
 
+let active: Transport | undefined
+
+/** SEND tới /app/*; false nếu chưa kết nối */
+export const publish = (destination: string, body: unknown) => active?.send(destination, body) ?? false
+
 async function loadTransport(): Promise<Transport> {
   // Mock chỉ nằm trong bundle khi bật VITE_USE_MOCKS (nhánh còn lại bị loại lúc build)
   if (import.meta.env.VITE_USE_MOCKS === 'true') return (await import('@/mocks/realtime')).createMockTransport()
@@ -27,7 +32,7 @@ export function useRealtime(handlers: Record<string, Handler>) {
 
     void loadTransport().then((t) => {
       if (cancelled) return
-      transport = t
+      transport = active = t
       t.start({
         onStatus: (status) => {
           const { everConnected, setStatus } = useConnection.getState()
@@ -48,6 +53,7 @@ export function useRealtime(handlers: Record<string, Handler>) {
     return () => {
       cancelled = true
       transport?.stop()
+      active = undefined
       useConnection.getState().reset()
     }
   }, [signedIn, handlers])
