@@ -17,5 +17,11 @@
   "FRIEND_REQUEST_LIMIT": "You have reached the daily friend request limit. Try again tomorrow.",
   "NOT_MEMBER": "You are not part of this conversation.",
   "MESSAGING_RESTRICTED": "This person is not accepting messages from you.",
-  "USER_BLOCKED": "You blocked this person. Unblock them to send messages."
+  "USER_BLOCKED": "You blocked this person. Unblock them to send messages.",
+  "FORBIDDEN": "You don't have permission to do that.",
+  "NOT_SENDER": "Only the sender can recall this message.",
+  "RECALL_WINDOW_EXPIRED": "Messages can only be recalled within 24 hours.",
+  "GROUP_TOO_SMALL": "A group needs at least 3 people.",
+  "GROUP_FULL": "A group can have at most 100 people.",
+  "NOT_FRIENDS": "You can only add friends to a group."
 }

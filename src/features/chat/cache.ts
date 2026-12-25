@@ -12,11 +12,20 @@ export function refetchIfFetching(qc: QueryClient, queryKey: QueryKey) {
   void qc.cancelQueries({ queryKey }).then(() => qc.invalidateQueries({ queryKey }))
 }
 
+export function patchMessages(qc: QueryClient, conversationId: string, update: (data: MessagesData) => MessagesData) {
+  const key = qk.messages(conversationId)
+  qc.setQueryData<MessagesData>(key, (data) => data && update(data))
+  refetchIfFetching(qc, key)
+}
+
+export function patchList(qc: QueryClient, update: (data: ConversationsData) => ConversationsData) {
+  qc.setQueryData<ConversationsData>(qk.conversations, (data) => data && update(data))
+  refetchIfFetching(qc, qk.conversations)
+}
+
 /** Đưa tin server đã lưu vào cache lịch sử và danh sách hội thoại (gọi nhiều lần không đổi kết quả) */
 export function storeMessage(qc: QueryClient, message: Message) {
-  const key = qk.messages(message.conversationId)
-  qc.setQueryData<MessagesData>(key, (data) => data && upsertMessage(data, message))
-  refetchIfFetching(qc, key)
+  patchMessages(qc, message.conversationId, (data) => upsertMessage(data, message))
 
   const myId = useSession.getState().user?.id ?? ''
   const list = qc.getQueryData<ConversationsData>(qk.conversations)

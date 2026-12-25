@@ -2,7 +2,7 @@ import type { Transport } from '@/lib/realtime/client'
 import { useSession } from '@/stores/session'
 
 import { emit, subscribe } from './bus'
-import { advance, incomingMessage, mockSend } from './chat'
+import { advance, incomingMessage, mockSend, removeMe } from './chat'
 import { makeUser } from './data'
 import { accept, addRequest, summary } from './db'
 
@@ -13,6 +13,7 @@ declare global {
       incomingRequest: () => void
       accepted: (name?: string) => void
       incomingMessage: (content?: string) => void
+      removeMe: () => void
       drop: () => void
       restore: () => void
     }
@@ -41,6 +42,10 @@ export function createMockTransport(): Transport {
         incomingMessage: (content) => {
           const me = useSession.getState().user
           if (me) incomingMessage(me, content)
+        },
+        removeMe: () => {
+          const me = useSession.getState().user
+          if (me) removeMe(me)
         },
         incomingRequest: () => {
           const me = useSession.getState().user
