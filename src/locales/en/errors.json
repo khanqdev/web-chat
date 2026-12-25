@@ -14,5 +14,8 @@
   "NOT_FOUND": "Not found. It may have been handled already.",
   "ALREADY_FRIENDS": "You are already friends.",
   "REQUEST_EXISTS": "A friend request is already pending.",
-  "FRIEND_REQUEST_LIMIT": "You have reached the daily friend request limit. Try again tomorrow."
+  "FRIEND_REQUEST_LIMIT": "You have reached the daily friend request limit. Try again tomorrow.",
+  "NOT_MEMBER": "You are not part of this conversation.",
+  "MESSAGING_RESTRICTED": "This person is not accepting messages from you.",
+  "USER_BLOCKED": "You blocked this person. Unblock them to send messages."
 }

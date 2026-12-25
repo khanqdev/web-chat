@@ -1,0 +1,31 @@
+{
+  "title": "Tin nhắn",
+  "listLabel": "Danh sách hội thoại",
+  "empty": "Chưa có cuộc trò chuyện nào.",
+  "emptyCta": "Chọn người để nhắn tin",
+  "loadMore": "Xem thêm",
+  "you": "Bạn: {{text}}",
+  "unread": "{{count}} tin chưa đọc",
+  "pick": "Chọn một cuộc trò chuyện để bắt đầu.",
+  "back": "Quay lại danh sách",
+  "message": "Nhắn tin",
+  "messageTo": "Nhắn tin cho {{name}}",
+  "log": "Tin nhắn với {{name}}",
+  "loading": "Đang tải...",
+  "noMessages": "Chưa có tin nhắn. Hãy gửi lời chào!",
+  "older": "Tải tin cũ hơn",
+  "olderError": "Không tải được tin cũ. Thử lại",
+  "composer": "Nội dung tin nhắn",
+  "placeholder": "Nhập tin nhắn...",
+  "send": "Gửi",
+  "emoji": "Chèn emoji",
+  "locked": "Bạn gửi quá nhanh. Thử lại sau {{seconds}} giây.",
+  "status": {
+    "sending": "Đang gửi",
+    "sent": "Đã gửi",
+    "delivered": "Đã nhận",
+    "read": "Đã xem",
+    "failed": "Gửi không thành công",
+    "retry": "Gửi lại"
+  }
+}

@@ -2,13 +2,13 @@ import { Loader2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { PersonRow } from '@/components/common/PersonRow'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { MessageButton } from '@/features/chat'
 import type { UserSummary } from '@/types/api'
 
 import { useFriends, useUnfriend } from '../api'
-import { ListError } from './ListError'
 import { UnfriendDialog } from './UnfriendDialog'
 
 export function FriendList({ onAdd }: { onAdd: () => void }) {
@@ -42,15 +42,18 @@ export function FriendList({ onAdd }: { onAdd: () => void }) {
               <PersonRow
                 user={user}
                 actions={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={unfriend.isPending && unfriend.variables === user.id}
-                    aria-label={t('aria.unfriend', { name: user.displayName })}
-                    onClick={() => setTarget(user)}
-                  >
-                    {t('friends.unfriend')}
-                  </Button>
+                  <>
+                    <MessageButton userId={user.id} name={user.displayName} />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={unfriend.isPending && unfriend.variables === user.id}
+                      aria-label={t('aria.unfriend', { name: user.displayName })}
+                      onClick={() => setTarget(user)}
+                    >
+                      {t('friends.unfriend')}
+                    </Button>
+                  </>
                 }
               />
             </li>
@@ -73,15 +76,5 @@ export function FriendList({ onAdd }: { onAdd: () => void }) {
         }}
       />
     </section>
-  )
-}
-
-export function SkeletonRows({ count }: { count: number }) {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-3 py-2">
-      {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} className="h-10 w-full rounded-[0.875rem]" />
-      ))}
-    </div>
   )
 }

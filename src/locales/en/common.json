@@ -6,11 +6,6 @@
   },
   "comingSoon": "This feature is under construction.",
   "backToLogin": "Back to sign in",
-  "home": {
-    "title": "Hello, {{name}}",
-    "description": "You are signed in. The chat screen comes next.",
-    "logout": "Sign out"
-  },
   "nav": {
     "messages": "Messages",
     "contacts": "Contacts",
@@ -21,5 +16,7 @@
     "paused": "Live updates paused. Reconnecting...",
     "statusLabel": "Connection status"
   },
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "loadError": "Could not load the list.",
+  "retry": "Try again"
 }

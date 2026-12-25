@@ -44,8 +44,6 @@
     "retryIn": "You have reached the friend request limit. Try again in about {{hours}} hours."
   },
   "nowFriends": "You are now friends",
-  "loadError": "Could not load the list.",
-  "retry": "Retry",
   "aria": {
     "acceptFrom": "Accept request from {{name}}",
     "declineFrom": "Decline request from {{name}}",
