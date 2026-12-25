@@ -27,5 +27,61 @@
     "read": "Đã xem",
     "failed": "Gửi không thành công",
     "retry": "Gửi lại"
+  },
+  "recalled": "Tin nhắn đã được thu hồi",
+  "actions": "Thao tác tin nhắn",
+  "seenBy": "Đã xem: {{names}}",
+  "reply": {
+    "action": "Trả lời",
+    "to": "Đang trả lời {{name}}",
+    "cancel": "Huỷ trả lời",
+    "unavailable": "Tin nhắn không còn xem được"
+  },
+  "reaction": {
+    "action": "Thả cảm xúc",
+    "chip": "{{name}}: {{count}}"
+  },
+  "reactions": {
+    "like": "Thích",
+    "love": "Yêu thích",
+    "haha": "Haha",
+    "wow": "Ngạc nhiên",
+    "sad": "Buồn",
+    "angry": "Phẫn nộ"
+  },
+  "recall": {
+    "action": "Thu hồi",
+    "title": "Thu hồi tin nhắn?",
+    "body": "Mọi người trong cuộc trò chuyện sẽ không còn xem được nội dung tin này."
+  },
+  "system": {
+    "group": {
+      "created": "{{actor}} đã tạo nhóm"
+    },
+    "member": {
+      "added": "{{actor}} đã thêm {{targets}} vào nhóm",
+      "removed": "{{actor}} đã xoá {{targets}} khỏi nhóm"
+    },
+    "other": "Nhóm vừa được cập nhật"
+  },
+  "group": {
+    "create": "Tạo nhóm mới",
+    "name": "Tên nhóm (không bắt buộc)",
+    "namePlaceholder": "Để trống sẽ ghép tên thành viên",
+    "search": "Tìm bạn bè",
+    "noFriends": "Không có bạn bè phù hợp.",
+    "selected": "Đã chọn {{count}} người (tối thiểu {{min}})",
+    "submit": "Tạo nhóm",
+    "info": "Thông tin nhóm",
+    "members": "{{count}} thành viên",
+    "memberList": "Danh sách thành viên",
+    "owner": "Trưởng nhóm",
+    "add": "Thêm thành viên",
+    "addSubmit": "Thêm ({{count}})",
+    "remove": "Xoá",
+    "removeName": "Xoá {{name}} khỏi nhóm",
+    "removeTitle": "Xoá thành viên?",
+    "removeBody": "{{name}} sẽ không nhận được tin mới của nhóm.",
+    "removedNotice": "Bạn đã bị xoá khỏi nhóm. Bạn chỉ có thể xem các tin đã tải."
   }
 }

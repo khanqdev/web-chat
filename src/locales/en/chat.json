@@ -27,5 +27,61 @@
     "read": "Seen",
     "failed": "Not sent",
     "retry": "Resend"
+  },
+  "recalled": "This message was recalled",
+  "actions": "Message actions",
+  "seenBy": "Seen by {{names}}",
+  "reply": {
+    "action": "Reply",
+    "to": "Replying to {{name}}",
+    "cancel": "Cancel reply",
+    "unavailable": "Message is no longer available"
+  },
+  "reaction": {
+    "action": "React",
+    "chip": "{{name}}: {{count}}"
+  },
+  "reactions": {
+    "like": "Like",
+    "love": "Love",
+    "haha": "Haha",
+    "wow": "Wow",
+    "sad": "Sad",
+    "angry": "Angry"
+  },
+  "recall": {
+    "action": "Recall",
+    "title": "Recall this message?",
+    "body": "Nobody in the conversation will be able to read it anymore."
+  },
+  "system": {
+    "group": {
+      "created": "{{actor}} created the group"
+    },
+    "member": {
+      "added": "{{actor}} added {{targets}}",
+      "removed": "{{actor}} removed {{targets}}"
+    },
+    "other": "The group was updated"
+  },
+  "group": {
+    "create": "New group",
+    "name": "Group name (optional)",
+    "namePlaceholder": "Leave empty to use member names",
+    "search": "Search friends",
+    "noFriends": "No matching friends.",
+    "selected": "{{count}} selected (minimum {{min}})",
+    "submit": "Create group",
+    "info": "Group info",
+    "members": "{{count}} members",
+    "memberList": "Members",
+    "owner": "Owner",
+    "add": "Add members",
+    "addSubmit": "Add ({{count}})",
+    "remove": "Remove",
+    "removeName": "Remove {{name}} from the group",
+    "removeTitle": "Remove member?",
+    "removeBody": "{{name}} will no longer receive new messages from this group.",
+    "removedNotice": "You were removed from this group. You can only read what was already loaded."
   }
 }

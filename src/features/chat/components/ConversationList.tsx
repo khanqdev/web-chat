@@ -14,6 +14,7 @@ import { useSession } from '@/stores/session'
 import type { Conversation } from '@/types/api'
 
 import { useConversations } from '../api'
+import { CreateGroupDialog } from './CreateGroupDialog'
 
 export function ConversationList({ activeId, className }: { activeId?: string; className?: string }) {
   const { t } = useTranslation('chat')
@@ -31,7 +32,10 @@ export function ConversationList({ activeId, className }: { activeId?: string; c
 
   return (
     <GlassPanel className={cn('flex w-full shrink-0 flex-col overflow-hidden md:w-[20.625rem]', className)}>
-      <h1 className="px-5 pt-5 pb-3 text-[1.375rem] font-bold">{t('title')}</h1>
+      <div className="flex items-center gap-2 px-5 pt-5 pb-3">
+        <h1 className="grow text-[1.375rem] font-bold">{t('title')}</h1>
+        <CreateGroupDialog />
+      </div>
       <nav aria-label={t('listLabel')} className="min-h-0 grow overflow-y-auto px-2 pb-2">
         {query.isPending ? (
           <div className="px-2">
@@ -72,7 +76,17 @@ function ConversationRow({ conversation: c, active }: { conversation: Conversati
   const myId = useSession((s) => s.user?.id)
   const name = c.peer?.displayName ?? c.name ?? ''
   const unread = c.me.unreadCount
-  const text = c.lastMessage?.text ?? ''
+  const last = c.lastMessage
+  const text = last?.recalled ? t('recalled') : last?.type === 'system' ? t('system.other') : (last?.text ?? '')
+  const mine = last?.sender?.id === myId
+  const preview =
+    !last?.text || last.recalled
+      ? text
+      : mine
+        ? t('you', { text })
+        : c.type === 'group' && last.sender
+          ? `${last.sender.displayName}: ${text}`
+          : text
 
   return (
     <Link
@@ -96,7 +110,7 @@ function ConversationRow({ conversation: c, active }: { conversation: Conversati
         </span>
         <span className="flex items-center gap-2">
           <span className={cn('grow truncate text-[0.8125rem] text-muted-foreground', unread > 0 && 'font-semibold text-foreground')}>
-            {c.lastMessage?.sender?.id === myId && text ? t('you', { text }) : text}
+            {preview}
           </span>
           {unread > 0 && (
             <span className="min-w-5 shrink-0 rounded-full bg-accent-gradient px-1.5 text-center text-xs leading-5 font-semibold text-white">
