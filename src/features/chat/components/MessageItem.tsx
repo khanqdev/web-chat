@@ -18,7 +18,10 @@ export function Quote({ reply, mine }: { reply: ReplyRef; mine: boolean }) {
   return (
     <blockquote className={cn('mb-1.5 rounded-xl px-2.5 py-1.5 text-[0.8125rem]', mine ? 'bg-white/20' : 'bg-accent')}>
       {reply.sender && <span className="block font-semibold">{reply.sender.displayName}</span>}
-      <span className={cn('line-clamp-2', reply.preview === null && 'italic')}>{reply.preview ?? t('reply.unavailable')}</span>
+      {/* Có người gửi mà không có nội dung là tin đã thu hồi; không có cả hai là tin trước khi mình vào nhóm */}
+      <span className={cn('line-clamp-2', reply.preview === null && 'italic')}>
+        {reply.preview ?? t(reply.sender ? 'recalled' : 'reply.unavailable')}
+      </span>
     </blockquote>
   )
 }
