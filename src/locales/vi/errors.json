@@ -23,5 +23,11 @@
   "RECALL_WINDOW_EXPIRED": "Đã quá 24 giờ, không thể thu hồi.",
   "GROUP_TOO_SMALL": "Nhóm cần ít nhất 3 người.",
   "GROUP_FULL": "Nhóm tối đa 100 người.",
-  "NOT_FRIENDS": "Chỉ thêm được bạn bè vào nhóm."
+  "NOT_FRIENDS": "Chỉ thêm được bạn bè vào nhóm.",
+  "OWNER_MUST_TRANSFER": "Hãy chọn trưởng nhóm mới trước khi rời.",
+  "CONVERSATION_DISSOLVED": "Nhóm đã giải tán.",
+  "FILE_TOO_LARGE": "File quá lớn (tối đa 100 MB, ảnh nhóm 5 MB).",
+  "FILE_TYPE_BLOCKED": "Loại file này bị chặn.",
+  "UPLOAD_NOT_FOUND": "Tải lên chưa hoàn tất. Hãy thử lại.",
+  "FILE_MISMATCH": "File tải lên không khớp. Hãy thử lại."
 }

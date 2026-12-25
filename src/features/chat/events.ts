@@ -55,8 +55,8 @@ export const chatEventHandlers: Record<string, Handler> = {
     void qc.invalidateQueries({ queryKey: qk.members(conversation.id) })
   },
   'conversation.removed': (data, qc) => {
-    const { conversationId } = data as { conversationId: string }
-    qc.setQueryData<Conversation>(qk.conversation(conversationId), (c) => c && { ...c, removed: true })
+    const { conversationId, reason } = data as { conversationId: string; reason: 'left' | 'removed' }
+    qc.setQueryData<Conversation>(qk.conversation(conversationId), (c) => c && { ...c, removed: reason })
     patchList(qc, (list) => removeConversation(list, conversationId))
   },
   'message.recalled': (data, qc) => {

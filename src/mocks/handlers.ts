@@ -6,6 +6,7 @@ import type { AuthResponse, Me, RegisterRequest, RegisterResponse } from '@/type
 import { chatHandlers } from './chat'
 import { DEMO_ACCOUNT, demoUser, makeUser, MOCK_OTP } from './data'
 import { friendHandlers } from './friends'
+import { uploadHandlers } from './uploads'
 import { userHandlers } from './users'
 import { BASE, error, registerToken } from './util'
 
@@ -242,4 +243,5 @@ export const handlers = [
   ...userHandlers,
   ...friendHandlers,
   ...chatHandlers,
+  ...uploadHandlers,
 ]

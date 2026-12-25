@@ -73,10 +73,42 @@ export type RealtimeEvent = { type: string; ts: string; data: unknown }
 export type ReactionType = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry'
 
 export type SystemEvent = {
-  event: 'group.created' | 'member.added' | 'member.removed'
+  event:
+    | 'group.created'
+    | 'member.added'
+    | 'member.removed'
+    | 'member.left'
+    | 'group.renamed'
+    | 'group.avatarChanged'
+    | 'owner.transferred'
+    | 'group.dissolved'
   actor: UserSummary
   targets: UserSummary[]
   data: Record<string, string>
+}
+
+export type Attachment = {
+  fileId: string
+  name: string
+  mimeType: string
+  size: number
+  /** presigned GET, hết hạn sau 1 giờ */
+  url: string
+  thumbUrl: string | null
+  width: number | null
+  height: number | null
+  durationSec: number | null
+}
+
+export type UploadPurpose = 'attachment' | 'group_avatar'
+
+/** 201 của POST /uploads (contract mục 2.6) */
+export type UploadTicket = {
+  fileId: string
+  uploadUrl: string
+  method: 'PUT'
+  headers: Record<string, string>
+  expiresAt: string
 }
 
 /** sender/preview null: tin gốc đã thu hồi hoặc gửi trước khi người xem vào nhóm */
@@ -96,6 +128,7 @@ export type Message = {
   sender: UserSummary | null
   type: 'text' | 'image' | 'video' | 'file' | 'system'
   content: string | null
+  attachments: Attachment[]
   system: SystemEvent | null
   replyTo: ReplyRef | null
   reactions: Partial<Record<ReactionType, number>>
@@ -121,8 +154,8 @@ export type Conversation = {
   me: { role: 'owner' | 'member' | null; lastReadSeq: number; unreadCount: number; mutedUntil: string | null }
   status: 'active' | 'dissolved'
   updatedAt: string
-  /** Chỉ ở client: mình đã bị xoá khỏi nhóm, giữ lịch sử đã tải ở chế độ chỉ đọc */
-  removed?: boolean
+  /** Chỉ ở client: mình đã rời hoặc bị xoá khỏi nhóm, giữ lịch sử đã tải ở chế độ chỉ đọc */
+  removed?: 'left' | 'removed'
 }
 
 export type Member = {

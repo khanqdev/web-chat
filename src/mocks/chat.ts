@@ -1,10 +1,11 @@
 import { delay, http, HttpResponse } from 'msw'
 
-import type { Conversation, Me, Message, ReactionType, SystemEvent } from '@/types/api'
+import type { Attachment, Conversation, Me, Message, ReactionType, SystemEvent } from '@/types/api'
 
 import { emit } from './bus'
 import { demoUser } from './data'
 import { areFriends, friendsOf, summary, userByEmail, userById } from './db'
+import { takeUpload } from './uploads'
 import { BASE, error, sessionUser } from './util'
 
 // Dữ liệu chat của MSW: trong bộ nhớ, tải lại trang là mất.
@@ -23,6 +24,8 @@ type Chat = {
   participants: Participant[]
   messages: Stored[]
   updatedAt: string
+  avatarUrl?: string
+  dissolved?: boolean
 }
 
 const chats: Chat[] = []
@@ -34,6 +37,8 @@ const participant = (chat: Chat, userId: string) => chat.participants.find((p) =
 const findDirect = (a: string, b: string) => chats.find((c) => c.type === 'direct' && isMember(c, a) && isMember(c, b))
 const peerId = (chat: Chat, myId: string) => chat.participants.find((p) => p.userId !== myId)!.userId
 const lastSeq = (chat: Chat) => chat.messages.at(-1)?.seq ?? 0
+
+const previewText = (m: Stored) => m.content?.slice(0, 100) || m.attachments[0]?.name || null
 
 /** Tin như người xem thấy: phần trích dẫn và reaction tính theo từng người */
 function view(chat: Chat, stored: Stored, viewerId: string): Message {
@@ -50,7 +55,7 @@ function view(chat: Chat, stored: Stored, viewerId: string): Message {
           seq: original.seq,
           type: original.type,
           sender: original.sender,
-          preview: hidden ? null : (original.content?.slice(0, 100) ?? null),
+          preview: hidden ? null : previewText(original),
         }
       : null,
     reactions: counts,
@@ -66,7 +71,7 @@ function toConversation(chat: Chat, myId: string): Conversation {
     id: chat.id,
     type: chat.type,
     name: group ? chat.name || chat.participants.slice(0, 3).map((p) => user(p.userId).displayName).join(', ') : null,
-    avatarUrl: null,
+    avatarUrl: chat.avatarUrl ?? null,
     peer: group ? null : user(peerId(chat, myId)),
     ownerId: chat.ownerId,
     memberCount: chat.participants.length,
@@ -78,7 +83,7 @@ function toConversation(chat: Chat, myId: string): Conversation {
           type: last.type,
           recalled: last.recalled,
           createdAt: last.createdAt,
-          text: last.content?.slice(0, 100) ?? null,
+          text: previewText(last),
         }
       : null,
     lastSeq: lastSeq(chat),
@@ -88,7 +93,7 @@ function toConversation(chat: Chat, myId: string): Conversation {
       unreadCount: lastSeq(chat) - lastReadSeq,
       mutedUntil: null,
     },
-    status: 'active',
+    status: chat.dissolved ? 'dissolved' : 'active',
     updatedAt: chat.updatedAt,
   }
 }
@@ -102,6 +107,7 @@ function push(chat: Chat, fields: Partial<Stored>, at = Date.now()): Stored {
     sender: null,
     type: 'text',
     content: null,
+    attachments: [],
     system: null,
     recalled: false,
     replyToId: null,
@@ -121,8 +127,8 @@ function append(chat: Chat, sender: Me, content: string, clientMsgId: string | n
   return message
 }
 
-function systemMessage(chat: Chat, event: SystemEvent['event'], actorId: string, targetIds: string[], at = Date.now()) {
-  return push(chat, { type: 'system', system: { event, actor: user(actorId), targets: targetIds.map(user), data: {} } }, at)
+function systemMessage(chat: Chat, event: SystemEvent['event'], actorId: string, targetIds: string[], at = Date.now(), data: Record<string, string> = {}) {
+  return push(chat, { type: 'system', system: { event, actor: user(actorId), targets: targetIds.map(user), data } }, at)
 }
 
 const newParticipant = (userId: string, joinedSeq = 0, at = Date.now()): Participant => ({
@@ -185,11 +191,18 @@ let blockedUntil = 0
 /** /app/messages.send của mock: trả ack rồi giả lập người kia nhận, xem và trả lời */
 export function mockSend(
   me: Me,
-  body: { clientMsgId: string; conversationId: string; content: string; replyToId?: string | null },
+  body: {
+    clientMsgId: string
+    conversationId: string
+    type?: 'text' | 'image' | 'file'
+    content: string | null
+    attachmentFileIds?: string[]
+    replyToId?: string | null
+  },
   ack: (data: unknown) => void,
 ) {
-  const { clientMsgId, conversationId, replyToId = null } = body
-  const content = body.content.trim()
+  const { clientMsgId, conversationId, type = 'text', attachmentFileIds = [], replyToId = null } = body
+  const content = body.content?.trim() ?? ''
   if (content === '/fail') return
   const fail = (code: string, details?: Record<string, unknown>) => ack({ clientMsgId, ok: false, error: { code, details } })
 
@@ -198,8 +211,11 @@ export function mockSend(
   if (!isMember(chat, me.id)) return fail('NOT_MEMBER')
   const existing = chat.messages.find((m) => m.clientMsgId === clientMsgId)
   if (existing) return ack({ clientMsgId, ok: true, message: view(chat, existing, me.id) })
+  if (chat.dissolved) return fail('CONVERSATION_DISSOLVED')
   if (chat.type === 'direct' && restricted(peerId(chat, me.id))) return fail('MESSAGING_RESTRICTED')
-  if (!content || content.length > 5000) return fail('VALIDATION_FAILED')
+  if ((type === 'text' && !content) || content.length > 5000) return fail('VALIDATION_FAILED')
+  const count = attachmentFileIds.length
+  if (type === 'text' ? count > 0 : count < 1 || count > (type === 'image' ? 20 : 1)) return fail('VALIDATION_FAILED')
   if (replyToId) {
     const original = chat.messages.find((m) => m.id === replyToId)
     if (!original || original.recalled || original.type === 'system' || original.seq <= participant(chat, me.id).joinedSeq) {
@@ -214,7 +230,11 @@ export function mockSend(
   sentAt.push(now)
 
   const first = chat.messages.length === 0
-  const message = view(chat, append(chat, me, content, clientMsgId, now, replyToId), me.id)
+  const attachments = attachmentFileIds.map((id) => takeUpload(id, me.id, 'attachment'))
+  if (attachments.some((a) => !a)) return fail('VALIDATION_FAILED', { fields: ['attachmentFileIds'] })
+  const stored = append(chat, me, content, clientMsgId, now, replyToId)
+  Object.assign(stored, { type, content: content || null, attachments: attachments as Attachment[] })
+  const message = view(chat, stored, me.id)
   ack({ clientMsgId, ok: true, message })
   if (first) emit('conversation.created', toConversation(chat, me.id))
   emit('message.new', message)
@@ -222,7 +242,7 @@ export function mockSend(
     setTimeout(() => advance(userId, chat.id, message.seq, 'delivered'), 1000)
     setTimeout(() => advance(userId, chat.id, message.seq, 'read'), 2500)
   }
-  setTimeout(() => receive(chat, me, `Mình nhận được rồi: "${content.slice(0, 40)}"`), 4000)
+  setTimeout(() => receive(chat, me, `Mình nhận được rồi: "${(content || previewText(stored) || '').slice(0, 40)}"`), 4000)
 }
 
 function seed() {
@@ -290,6 +310,7 @@ async function react(request: Request, messageId: string, type: ReactionType | n
   await delay(200)
   const { fail, me, chat, message } = myMessage(request, messageId)
   if (fail) return fail
+  if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
   if (message.recalled || message.type === 'system') return error(400, 'VALIDATION_FAILED')
   if (chat.type === 'direct' && restricted(peerId(chat, me.id))) return error(403, 'MESSAGING_RESTRICTED')
   if (type) message.reactions[me.id] = type
@@ -391,6 +412,7 @@ export const chatHandlers = [
     const { fail, me, chat } = mine(request, String(params.id))
     if (fail) return fail
     if (chat.type !== 'group') return error(400, 'VALIDATION_FAILED')
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
     if (chat.ownerId !== me.id) return error(403, 'FORBIDDEN')
     const { userIds = [] } = (await request.json()) as { userIds?: string[] }
     const added = [...new Set(userIds)].filter((id) => !isMember(chat, id))
@@ -411,6 +433,7 @@ export const chatHandlers = [
     const { fail, me, chat } = mine(request, String(params.id))
     if (fail) return fail
     if (chat.type !== 'group') return error(400, 'VALIDATION_FAILED')
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
     if (chat.ownerId !== me.id) return error(403, 'FORBIDDEN')
     const userId = String(params.userId)
     if (userId === me.id) return error(400, 'VALIDATION_FAILED', { fields: ['userId'] })
@@ -424,14 +447,77 @@ export const chatHandlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
+  http.post(`${BASE}/conversations/:id/leave`, async ({ request, params }) => {
+    await delay(300)
+    const { fail, me, chat } = mine(request, String(params.id))
+    if (fail) return fail
+    if (chat.type !== 'group') return error(400, 'VALIDATION_FAILED')
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
+    const { newOwnerId } = (await request.json()) as { newOwnerId?: string }
+    const owner = chat.ownerId === me.id
+    if (owner) {
+      if (!newOwnerId) return error(422, 'OWNER_MUST_TRANSFER')
+      if (newOwnerId === me.id || !isMember(chat, newOwnerId)) return error(400, 'VALIDATION_FAILED', { fields: ['newOwnerId'] })
+      chat.ownerId = newOwnerId
+      systemMessage(chat, 'owner.transferred', me.id, [newOwnerId])
+    }
+    systemMessage(chat, 'member.left', me.id, [])
+    chat.participants = chat.participants.filter((p) => p.userId !== me.id)
+    emit('conversation.removed', { conversationId: chat.id, reason: 'left' })
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.delete(`${BASE}/conversations/:id`, async ({ request, params }) => {
+    await delay(300)
+    const { fail, me, chat } = mine(request, String(params.id))
+    if (fail) return fail
+    if (chat.type !== 'group') return error(400, 'VALIDATION_FAILED')
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
+    if (chat.ownerId !== me.id) return error(403, 'FORBIDDEN')
+    chat.dissolved = true
+    const message = systemMessage(chat, 'group.dissolved', me.id, [])
+    participant(chat, me.id).lastReadSeq = message.seq
+    emit('conversation.updated', toConversation(chat, me.id))
+    emit('message.new', view(chat, message, me.id))
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.patch(`${BASE}/conversations/:id`, async ({ request, params }) => {
+    await delay(300)
+    const { fail, me, chat } = mine(request, String(params.id))
+    if (fail) return fail
+    if (chat.type !== 'group') return error(400, 'VALIDATION_FAILED')
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
+    if (chat.ownerId !== me.id) return error(403, 'FORBIDDEN')
+    const body = (await request.json()) as { name?: string; avatarFileId?: string }
+    const messages: Stored[] = []
+    if (body.name !== undefined) {
+      const name = body.name.trim()
+      if (name.length > 100) return error(400, 'VALIDATION_FAILED', { fields: ['name'] })
+      chat.name = name || null
+      messages.push(systemMessage(chat, 'group.renamed', me.id, [], Date.now(), { newName: name }))
+    }
+    if (body.avatarFileId) {
+      const file = takeUpload(body.avatarFileId, me.id, 'group_avatar')
+      if (!file) return error(400, 'VALIDATION_FAILED', { fields: ['avatarFileId'] })
+      chat.avatarUrl = file.url
+      messages.push(systemMessage(chat, 'group.avatarChanged', me.id, []))
+    }
+    if (messages.length) participant(chat, me.id).lastReadSeq = lastSeq(chat)
+    emit('conversation.updated', toConversation(chat, me.id))
+    for (const message of messages) emit('message.new', view(chat, message, me.id))
+    return HttpResponse.json(toConversation(chat, me.id))
+  }),
+
   http.post(`${BASE}/messages/:id/recall`, async ({ request, params }) => {
     await delay(300)
     const { fail, me, chat, message } = myMessage(request, String(params.id))
     if (fail) return fail
+    if (chat.dissolved) return error(422, 'CONVERSATION_DISSOLVED')
     if (message.sender?.id !== me.id) return error(403, 'NOT_SENDER')
     if (!message.recalled) {
       if (Date.now() - Date.parse(message.createdAt) >= 24 * 3600_000) return error(422, 'RECALL_WINDOW_EXPIRED')
-      Object.assign(message, { recalled: true, content: null, reactions: {}, replyToId: null })
+      Object.assign(message, { recalled: true, content: null, attachments: [], reactions: {}, replyToId: null })
       emit('message.recalled', { conversationId: chat.id, messageId: message.id, seq: message.seq })
     }
     return HttpResponse.json(view(chat, message, me.id))
