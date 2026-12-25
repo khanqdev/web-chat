@@ -173,3 +173,8 @@ export type MessagePage = { items: Message[]; hasMore: boolean }
 export type MessageAck =
   | { clientMsgId: string; ok: true; message: Message }
   | { clientMsgId: string; ok: false; error: { code: string; details?: Record<string, unknown> } }
+
+export type SearchResult = {
+  friends: UserSummary[]
+  groups: Conversation[]
+}

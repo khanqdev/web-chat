@@ -1,10 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { errorMessage } from '@/lib/errors'
 import { http } from '@/lib/http'
 import { qk } from '@/lib/query-keys'
-import type { Conversation, Member, Message, MessagePage, Page, ReactionType } from '@/types/api'
+import type { Conversation, Member, Message, MessagePage, Page, ReactionType, SearchResult } from '@/types/api'
 
 import { patchList, patchMessages } from './cache'
 import { applyReaction, applyRecall, recallPreview, removeConversation, replaceConversation } from './logic'
@@ -42,6 +42,16 @@ export function useMembers(id: string) {
       const res = await http<Member[] | { items: Member[] }>(`/conversations/${id}/members`)
       return Array.isArray(res) ? res : res.items
     },
+  })
+}
+
+export function useSearch(q: string) {
+  return useQuery({
+    queryKey: qk.search(q),
+    queryFn: () => http<SearchResult>(`/search?q=${encodeURIComponent(q)}&limit=10`),
+    enabled: !!q,
+    // Giữ kết quả cũ khi đang gõ tiếp để không nháy
+    placeholderData: keepPreviousData,
   })
 }
 

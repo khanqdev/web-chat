@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -6,6 +6,7 @@ import { GlassPanel } from '@/components/common/GlassPanel'
 import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { UserAvatar } from '@/components/common/UserAvatar'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { PushPrompt } from '@/features/notifications'
 import { publish } from '@/lib/realtime'
 import { listTime } from '@/lib/time'
@@ -16,12 +17,15 @@ import type { Conversation } from '@/types/api'
 
 import { useConversations } from '../api'
 import { CreateGroupDialog } from './CreateGroupDialog'
+import { SearchResults } from './SearchResults'
 
 export function ConversationList({ activeId, className }: { activeId?: string; className?: string }) {
   const { t } = useTranslation('chat')
   const query = useConversations()
   const connected = useConnection((s) => s.status === 'connected')
   const items = query.data?.pages.flatMap((p) => p.items)
+  const [term, setTerm] = useState('')
+  const searching = !!term.trim()
 
   // Tin đến lúc đang offline: báo "đã nhận" khi tải được danh sách (server chỉ phát khi giá trị tăng)
   useEffect(() => {
@@ -38,7 +42,19 @@ export function ConversationList({ activeId, className }: { activeId?: string; c
         <CreateGroupDialog />
       </div>
       <PushPrompt />
-      <nav aria-label={t('listLabel')} className="min-h-0 grow overflow-y-auto px-2 pb-2">
+      <div className="px-4 pb-2">
+        <Input
+          type="search"
+          value={term}
+          maxLength={50}
+          aria-label={t('search.label')}
+          placeholder={t('search.label')}
+          onChange={(e) => setTerm(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && setTerm('')}
+        />
+      </div>
+      {searching && <SearchResults term={term.trim()} onPick={() => setTerm('')} />}
+      <nav aria-label={t('listLabel')} hidden={searching} className="min-h-0 grow overflow-y-auto px-2 pb-2">
         {query.isPending ? (
           <div className="px-2">
             <SkeletonRows count={6} />

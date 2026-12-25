@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from 'msw'
 
+import { plain } from '@/lib/utils'
 import type { Attachment, Conversation, Me, Message, ReactionType, SystemEvent } from '@/types/api'
 
 import { emit } from './bus'
@@ -321,6 +322,25 @@ async function react(request: Request, messageId: string, type: ReactionType | n
 }
 
 export const chatHandlers = [
+  http.get(`${BASE}/search`, async ({ request }) => {
+    await delay(150)
+    const me = sessionUser(request)
+    if (!me) return error(401, 'UNAUTHORIZED')
+    const url = new URL(request.url)
+    const q = url.searchParams.get('q')?.trim() ?? ''
+    if (!q || q.length > 50) return error(400, 'VALIDATION_FAILED', { fields: ['q'] })
+    const limit = Number(url.searchParams.get('limit') ?? 10)
+    const matches = (name: string | null) => plain(name ?? '').includes(plain(q))
+    return HttpResponse.json({
+      friends: friendsOf(me.id).filter((u) => matches(u.displayName)).slice(0, limit).map(summary),
+      groups: chats
+        .filter((c) => c.type === 'group' && isMember(c, me.id))
+        .map((c) => toConversation(c, me.id))
+        .filter((c) => matches(c.name))
+        .slice(0, limit),
+    })
+  }),
+
   http.get(`${BASE}/conversations`, async ({ request }) => {
     await delay(400)
     const me = sessionUser(request)

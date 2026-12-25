@@ -72,6 +72,13 @@
       "transferred": "{{actor}} made {{targets}} the group owner"
     }
   },
+  "search": {
+    "label": "Search friends and groups",
+    "friends": "Friends",
+    "groups": "Groups",
+    "found": "{{count}} results",
+    "none": "No results."
+  },
   "group": {
     "create": "New group",
     "name": "Group name (optional)",

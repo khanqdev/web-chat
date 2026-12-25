@@ -1,5 +1,6 @@
 export const qk = {
   push: (userId: string) => ['push', userId] as const,
+  search: (q: string) => ['search', q] as const,
   friends: ['friends'] as const,
   friendRequests: (dir: 'incoming' | 'outgoing') => ['friendRequests', dir] as const,
   userSearch: (email: string) => ['userSearch', email] as const,

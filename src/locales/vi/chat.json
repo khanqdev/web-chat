@@ -72,6 +72,13 @@
       "transferred": "{{actor}} đã chuyển quyền trưởng nhóm cho {{targets}}"
     }
   },
+  "search": {
+    "label": "Tìm bạn bè, nhóm",
+    "friends": "Bạn bè",
+    "groups": "Nhóm",
+    "found": "{{count}} kết quả",
+    "none": "Không tìm thấy kết quả."
+  },
   "group": {
     "create": "Tạo nhóm mới",
     "name": "Tên nhóm (không bắt buộc)",
