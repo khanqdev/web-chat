@@ -77,10 +77,12 @@ function ConversationRow({ conversation: c, active }: { conversation: Conversati
   const name = c.peer?.displayName ?? c.name ?? ''
   const unread = c.me.unreadCount
   const last = c.lastMessage
-  const text = last?.recalled ? t('recalled') : last?.type === 'system' ? t('system.other') : (last?.text ?? '')
+  const kind = last?.type === 'image' || last?.type === 'file' ? t(`attach.preview.${last.type}`) : null
+  const body = [kind, last?.text].filter(Boolean).join(' ')
+  const text = last?.recalled ? t('recalled') : last?.type === 'system' ? t('system.other') : body
   const mine = last?.sender?.id === myId
   const preview =
-    !last?.text || last.recalled
+    !last || !body || last.recalled || last.type === 'system'
       ? text
       : mine
         ? t('you', { text })
