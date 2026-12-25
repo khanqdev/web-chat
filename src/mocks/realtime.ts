@@ -2,6 +2,7 @@ import type { Transport } from '@/lib/realtime/client'
 import { useSession } from '@/stores/session'
 
 import { emit, subscribe } from './bus'
+import { advance, incomingMessage, mockSend } from './chat'
 import { makeUser } from './data'
 import { accept, addRequest, summary } from './db'
 
@@ -11,6 +12,7 @@ declare global {
     mockRealtime?: {
       incomingRequest: () => void
       accepted: (name?: string) => void
+      incomingMessage: (content?: string) => void
       drop: () => void
       restore: () => void
     }
@@ -24,15 +26,22 @@ const stranger = (name?: string) => makeUser(crypto.randomUUID().replaceAll('-',
 export function createMockTransport(): Transport {
   let timer: ReturnType<typeof setTimeout> | undefined
   let off: (() => void) | undefined
+  let dropped = false
+  let deliver: ((type: string, data: unknown) => void) | undefined
 
   return {
     start({ onStatus, onEvent }) {
-      let dropped = false
+      dropped = false
+      deliver = (type, data) => !dropped && onEvent({ type, ts: new Date().toISOString(), data })
       onStatus('connecting')
       timer = setTimeout(() => onStatus('connected'), 300)
       off = subscribe((event) => !dropped && onEvent(event))
 
       window.mockRealtime = {
+        incomingMessage: (content) => {
+          const me = useSession.getState().user
+          if (me) incomingMessage(me, content)
+        },
         incomingRequest: () => {
           const me = useSession.getState().user
           if (!me) return
@@ -55,6 +64,17 @@ export function createMockTransport(): Transport {
           onStatus('connected')
         },
       }
+    },
+    send(destination, body) {
+      const me = useSession.getState().user
+      if (dropped || !me) return false
+      const payload = body as { clientMsgId: string; conversationId: string; content: string; seq: number }
+      // setTimeout giả lập độ trễ mạng
+      setTimeout(() => {
+        if (destination === '/app/messages.send') mockSend(me, payload, (data) => deliver?.('ack', data))
+        else advance(me.id, payload.conversationId, payload.seq, destination.endsWith('.read') ? 'read' : 'delivered')
+      }, 300)
+      return true
     },
     stop() {
       clearTimeout(timer)
