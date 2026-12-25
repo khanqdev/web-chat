@@ -70,6 +70,24 @@ export type UpdateMeRequest = { displayName?: string; bio?: string | null }
 /** Vỏ sự kiện trên /user/queue/events (contract mục 3.3) */
 export type RealtimeEvent = { type: string; ts: string; data: unknown }
 
+export type ReactionType = 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry'
+
+export type SystemEvent = {
+  event: 'group.created' | 'member.added' | 'member.removed'
+  actor: UserSummary
+  targets: UserSummary[]
+  data: Record<string, string>
+}
+
+/** sender/preview null: tin gốc đã thu hồi hoặc gửi trước khi người xem vào nhóm */
+export type ReplyRef = {
+  id: string
+  seq: number
+  sender: UserSummary | null
+  preview: string | null
+  type: 'text' | 'image' | 'video' | 'file' | 'system'
+}
+
 export type Message = {
   id: string
   conversationId: string
@@ -78,6 +96,10 @@ export type Message = {
   sender: UserSummary | null
   type: 'text' | 'image' | 'video' | 'file' | 'system'
   content: string | null
+  system: SystemEvent | null
+  replyTo: ReplyRef | null
+  reactions: Partial<Record<ReactionType, number>>
+  myReaction: ReactionType | null
   recalled: boolean
   createdAt: string
 }
@@ -92,12 +114,15 @@ export type Conversation = {
   name: string | null
   avatarUrl: string | null
   peer: UserSummary | null
+  ownerId: string | null
   memberCount: number
   lastMessage: MessagePreview | null
   lastSeq: number
-  me: { lastReadSeq: number; unreadCount: number; mutedUntil: string | null }
+  me: { role: 'owner' | 'member' | null; lastReadSeq: number; unreadCount: number; mutedUntil: string | null }
   status: 'active' | 'dissolved'
   updatedAt: string
+  /** Chỉ ở client: mình đã bị xoá khỏi nhóm, giữ lịch sử đã tải ở chế độ chỉ đọc */
+  removed?: boolean
 }
 
 export type Member = {

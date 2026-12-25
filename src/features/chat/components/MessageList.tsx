@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { ListError, SkeletonRows } from '@/components/common/ListState'
+import { UserAvatar } from '@/components/common/UserAvatar'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
 import { ApiError } from '@/lib/http'
@@ -10,36 +12,45 @@ import { clockTime, dayLabel } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useOutbox } from '@/stores/outbox'
 import { useSession } from '@/stores/session'
-import type { Member } from '@/types/api'
+import type { Member, Message, SystemEvent } from '@/types/api'
 
-import type { useMessages } from '../api'
-import { ACK_TIMEOUT, receiptStatus, type Outgoing } from '../logic'
+import { useReact, useRecall, type useMessages } from '../api'
+import { ACK_TIMEOUT, groupReceipt, receiptStatus, type Outgoing } from '../logic'
 import { retryMessage } from '../send'
+import { mineBubble } from './bubbles'
+import { MessageItem, Quote } from './MessageItem'
 
 const GROUP_MS = 2 * 60_000
-
-const bubble = 'max-w-[min(28.75rem,85%)] px-3.5 py-2.5 text-sm break-words whitespace-pre-wrap'
-const mineBubble = cn(bubble, 'rounded-[1.25rem] rounded-br-md bg-accent-gradient text-white')
-const theirBubble = cn(bubble, 'rounded-[1.25rem] rounded-bl-md border border-line bg-glass-strong')
 
 // shortcut: không ảo hoá danh sách; chuyển sang react-virtuoso nếu cuộn giật khi đã tải hàng nghìn tin
 export function MessageList({
   id,
   name,
   query,
-  peer,
+  group,
+  members,
+  readOnly,
+  onReply,
 }: {
   id: string
   name: string
   query: ReturnType<typeof useMessages>
-  peer: Member | undefined
+  group: boolean
+  members: Member[]
+  readOnly: boolean
+  onReply: (message: Message) => void
 }) {
   const { t, i18n } = useTranslation('chat')
   const myId = useSession((s) => s.user?.id)
   const pending = useOutbox(useShallow((s) => s.items.filter((m) => m.conversationId === id)))
+  const peer = members.find((m) => m.user.id !== myId)
+  const react = useReact()
+  const recall = useRecall()
+  const [recallId, setRecallId] = useState<string | null>(null)
   const messages = query.data ? [...query.data.pages].reverse().flatMap((p) => p.items) : []
   const saved = new Set(messages.map((m) => m.clientMsgId))
   const unsent = pending.filter((m) => !saved.has(m.clientMsgId))
+  const myLast = [...messages].reverse().find((m) => m.sender?.id === myId && m.type !== 'system' && !m.recalled)
 
   const scroller = useRef<HTMLDivElement>(null)
   /** Khoảng cách tới đáy: giữ nguyên khi chèn tin cũ lên đầu */
@@ -106,24 +117,52 @@ export function MessageList({
           {messages.map((m, i) => {
             const prev = messages[i - 1]
             const next = messages[i + 1]
-            const mine = m.sender?.id === myId
             const day = dayLabel(m.createdAt, i18n.language)
             const newDay = !prev || dayLabel(prev.createdAt, i18n.language) !== day
+            const dayDivider = newDay && (
+              <p className="my-2 self-center rounded-xl bg-accent px-3 py-0.5 text-xs text-muted-foreground">{day}</p>
+            )
+            if (m.type === 'system') {
+              return (
+                <div key={m.id} className="flex flex-col gap-1">
+                  {dayDivider}
+                  {m.system && <SystemLine system={m.system} />}
+                </div>
+              )
+            }
+            const mine = m.sender?.id === myId
             // Gom tin liên tiếp của cùng người trong 2 phút: chỉ tin cuối hiện giờ và trạng thái
-            const endsGroup =
-              !next ||
-              next.sender?.id !== m.sender?.id ||
-              Date.parse(next.createdAt) - Date.parse(m.createdAt) > GROUP_MS
+            const near = (a: Message, b: Message) =>
+              a.sender?.id === b.sender?.id && Date.parse(b.createdAt) - Date.parse(a.createdAt) <= GROUP_MS
+            const startsGroup = newDay || !prev || !near(prev, m)
+            const endsGroup = !next || !near(m, next)
+            const receipt = group && m.id === myLast?.id ? groupReceipt(m, members, myId) : null
+            const status = !mine ? null : !group ? receiptStatus(m.seq, peer) : receipt && !receipt.readers.length ? receipt.status : null
+            const theirGroup = group && !mine && m.sender
             return (
               <div key={m.id} className={cn('flex flex-col gap-1', mine ? 'items-end' : 'items-start')}>
-                {newDay && (
-                  <p className="my-2 self-center rounded-xl bg-accent px-3 py-0.5 text-xs text-muted-foreground">{day}</p>
-                )}
-                <div className={mine ? mineBubble : theirBubble}>{m.content}</div>
-                {endsGroup && (
-                  <p className="mb-2 text-xs text-muted-foreground">
-                    <time dateTime={m.createdAt}>{clockTime(m.createdAt, i18n.language)}</time>
-                    {mine && ` · ${t(`status.${receiptStatus(m.seq, peer)}`)}`}
+                {dayDivider}
+                <div className={cn('flex w-full items-end gap-2', mine && 'justify-end')}>
+                  {theirGroup && (endsGroup ? <UserAvatar user={m.sender!} size="sm" /> : <span className="w-8 shrink-0" />)}
+                  <div className={cn('flex min-w-0 grow flex-col gap-1', mine ? 'items-end' : 'items-start')}>
+                    {theirGroup && startsGroup && <p className="px-1 text-xs text-muted-foreground">{m.sender!.displayName}</p>}
+                    <MessageItem
+                      message={m}
+                      myId={myId}
+                      readOnly={readOnly}
+                      onReply={() => onReply(m)}
+                      onReact={(type) => react.mutate({ messageId: m.id, type })}
+                      onRecall={() => setRecallId(m.id)}
+                    />
+                  </div>
+                </div>
+                {(endsGroup || receipt) && (
+                  <p className={cn('mb-2 flex items-center gap-1.5 text-xs text-muted-foreground', theirGroup && 'pl-10')}>
+                    <span>
+                      <time dateTime={m.createdAt}>{clockTime(m.createdAt, i18n.language)}</time>
+                      {status && ` · ${t(`status.${status}`)}`}
+                    </span>
+                    {receipt && receipt.readers.length > 0 && <Readers readers={receipt.readers} />}
                   </p>
                 )}
               </div>
@@ -134,7 +173,41 @@ export function MessageList({
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={recallId !== null}
+        title={t('recall.title')}
+        body={t('recall.body')}
+        action={t('recall.action')}
+        onCancel={() => setRecallId(null)}
+        onConfirm={() => {
+          if (recallId) recall.mutate(recallId)
+          setRecallId(null)
+        }}
+      />
     </div>
+  )
+}
+
+function SystemLine({ system }: { system: SystemEvent }) {
+  const { t, i18n } = useTranslation('chat')
+  const targets = new Intl.ListFormat(i18n.language).format(system.targets.map((u) => u.displayName))
+  return (
+    <p className="my-1 self-center px-3 text-center text-xs text-muted-foreground">
+      {t(`system.${system.event}`, { actor: system.actor.displayName, targets, defaultValue: t('system.other') })}
+    </p>
+  )
+}
+
+function Readers({ readers }: { readers: Member[] }) {
+  const { t } = useTranslation('chat')
+  const names = readers.map((m) => m.user.displayName).join(', ')
+  return (
+    <span role="img" aria-label={t('seenBy', { names })} title={names} className="flex -space-x-1">
+      {readers.slice(0, 5).map((m) => (
+        <UserAvatar key={m.user.id} user={m.user} size="sm" className="size-4 text-[0.5rem]" />
+      ))}
+      {readers.length > 5 && <span className="pl-2">+{readers.length - 5}</span>}
+    </span>
   )
 }
 
@@ -148,7 +221,10 @@ function Unsent({ message }: { message: Outgoing }) {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className={cn(mineBubble, 'opacity-60')}>{message.content}</div>
+      <div className={cn(mineBubble, 'max-w-[min(28.75rem,85%)] opacity-60')}>
+        {message.replyTo && <Quote reply={message.replyTo} mine />}
+        {message.content}
+      </div>
       {failed ? (
         <p role="alert" className="max-w-[85%] text-right text-xs text-danger">
           {t('status.failed')}

@@ -17,5 +17,11 @@
   "FRIEND_REQUEST_LIMIT": "Bạn đã đạt giới hạn lời mời kết bạn trong ngày. Hãy thử lại vào ngày mai.",
   "NOT_MEMBER": "Bạn không thuộc cuộc trò chuyện này.",
   "MESSAGING_RESTRICTED": "Người này không nhận tin nhắn từ bạn.",
-  "USER_BLOCKED": "Bạn đã chặn người này. Hãy bỏ chặn để nhắn tin."
+  "USER_BLOCKED": "Bạn đã chặn người này. Hãy bỏ chặn để nhắn tin.",
+  "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+  "NOT_SENDER": "Chỉ người gửi mới thu hồi được tin này.",
+  "RECALL_WINDOW_EXPIRED": "Đã quá 24 giờ, không thể thu hồi.",
+  "GROUP_TOO_SMALL": "Nhóm cần ít nhất 3 người.",
+  "GROUP_FULL": "Nhóm tối đa 100 người.",
+  "NOT_FRIENDS": "Chỉ thêm được bạn bè vào nhóm."
 }

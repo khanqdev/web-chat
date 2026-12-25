@@ -18,5 +18,6 @@
   },
   "cancel": "Cancel",
   "loadError": "Could not load the list.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "close": "Close"
 }

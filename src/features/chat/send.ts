@@ -5,7 +5,7 @@ import { publish } from '@/lib/realtime'
 import { useConnection } from '@/stores/connection'
 import { useOutbox } from '@/stores/outbox'
 import { useSession } from '@/stores/session'
-import type { Message, MessageAck } from '@/types/api'
+import type { Message, MessageAck, ReplyRef } from '@/types/api'
 
 import { storeMessage } from './cache'
 import { ACK_TIMEOUT, failMessage, nextToSend, requeueSending, requeueTimedOut, type Outgoing } from './logic'
@@ -23,14 +23,14 @@ const setItems = (update: (items: Outgoing[]) => Outgoing[]) => useOutbox.setSta
 function flush() {
   if (useConnection.getState().status !== 'connected') return
   for (const item of nextToSend(useOutbox.getState().items)) {
-    const { clientMsgId, conversationId, content } = item
+    const { clientMsgId, conversationId, content, replyTo } = item
     const sent = publish('/app/messages.send', {
       clientMsgId,
       conversationId,
       type: 'text',
       content,
       attachmentFileIds: [],
-      replyToId: null,
+      replyToId: replyTo?.id ?? null,
     })
     if (!sent) return
     setItems((items) => items.map((m) => (m.clientMsgId === clientMsgId ? { ...m, status: 'sending' } : m)))
@@ -44,11 +44,12 @@ function flush() {
   }
 }
 
-export function sendMessage(conversationId: string, content: string) {
+export function sendMessage(conversationId: string, content: string, replyTo: ReplyRef | null = null) {
   const item: Outgoing = {
     clientMsgId: crypto.randomUUID(),
     conversationId,
     content,
+    replyTo,
     createdAt: new Date().toISOString(),
     status: 'queued',
   }

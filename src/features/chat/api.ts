@@ -1,10 +1,13 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { errorMessage } from '@/lib/errors'
 import { http } from '@/lib/http'
 import { qk } from '@/lib/query-keys'
-import type { Conversation, Member, MessagePage, Page } from '@/types/api'
+import type { Conversation, Member, Message, MessagePage, Page, ReactionType } from '@/types/api'
+
+import { patchList, patchMessages } from './cache'
+import { applyReaction, applyRecall, recallPreview, replaceConversation } from './logic'
 
 export function useConversations() {
   return useInfiniteQuery({
@@ -47,5 +50,69 @@ export function useOpenDirect() {
     mutationFn: (userId: string) => http<Conversation>('/conversations/direct', { method: 'POST', body: { userId } }),
     onSuccess: (conversation) => qc.setQueryData(qk.conversation(conversation.id), conversation),
     onError: (error) => toast.error(errorMessage(error)),
+  })
+}
+
+function storeConversation(qc: QueryClient, conversation: Conversation) {
+  qc.setQueryData(qk.conversation(conversation.id), conversation)
+  patchList(qc, (list) => replaceConversation(list, conversation))
+  void qc.invalidateQueries({ queryKey: qk.members(conversation.id) })
+}
+
+const toastError = (error: unknown) => void toast.error(errorMessage(error))
+
+export function useCreateGroup() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { name?: string; memberIds: string[] }) =>
+      http<Conversation>('/conversations/group', { method: 'POST', body }),
+    onSuccess: (conversation) => storeConversation(qc, conversation),
+    onError: toastError,
+  })
+}
+
+export function useAddMembers(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (userIds: string[]) =>
+      http<Conversation>(`/conversations/${id}/members`, { method: 'POST', body: { userIds } }),
+    onSuccess: (conversation) => storeConversation(qc, conversation),
+    onError: toastError,
+  })
+}
+
+export function useRemoveMember(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (userId: string) => http<void>(`/conversations/${id}/members/${userId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.members(id) })
+      void qc.invalidateQueries({ queryKey: qk.conversation(id) })
+    },
+    onError: toastError,
+  })
+}
+
+export function useRecall() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) => http<Message>(`/messages/${messageId}/recall`, { method: 'POST' }),
+    onSuccess: ({ conversationId, id }) => {
+      patchMessages(qc, conversationId, (data) => applyRecall(data, id))
+      patchList(qc, (list) => recallPreview(list, conversationId, id))
+    },
+    onError: toastError,
+  })
+}
+
+/** type null: gỡ reaction của mình */
+export function useReact() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ messageId, type }: { messageId: string; type: ReactionType | null }) =>
+      http<Message>(`/messages/${messageId}/reaction`, type ? { method: 'PUT', body: { type } } : { method: 'DELETE' }),
+    onSuccess: ({ conversationId, id, reactions, myReaction }) =>
+      patchMessages(qc, conversationId, (data) => applyReaction(data, id, reactions, myReaction)),
+    onError: toastError,
   })
 }

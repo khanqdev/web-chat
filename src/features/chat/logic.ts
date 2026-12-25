@@ -1,5 +1,5 @@
 // Hàm thuần cho vá cache và hàng chờ gửi; chỉ `import type` để scripts/chat-logic.check.mjs chạy được bằng node
-import type { Conversation, Member, Message, MessagePage, Page } from '@/types/api'
+import type { Conversation, Member, Message, MessagePage, Page, ReactionType, ReplyRef } from '@/types/api'
 
 export const MAX_CONTENT = 5000
 /** Lỗi phía client: quá 10 giây không có ack */
@@ -9,6 +9,7 @@ export type Outgoing = {
   clientMsgId: string
   conversationId: string
   content: string
+  replyTo: ReplyRef | null
   createdAt: string
   /** queued: chờ tới lượt hoặc chờ có mạng; sending: đã gửi, chờ ack */
   status: 'queued' | 'sending' | 'failed'
@@ -104,4 +105,70 @@ export function receiptStatus(seq: number, peer: Member | undefined): 'read' | '
   if (peer && peer.lastReadSeq >= seq) return 'read'
   if (peer && peer.lastDeliveredSeq >= seq) return 'delivered'
   return 'sent'
+}
+
+export const REACTIONS: Record<ReactionType, string> = { like: '👍', love: '❤️', haha: '😆', wow: '😮', sad: '😢', angry: '😡' }
+
+const RECALL_WINDOW_MS = 24 * 60 * 60_000
+
+export const canRecall = (message: Message, myId: string | undefined, now = Date.now()) =>
+  !message.recalled && message.type !== 'system' && message.sender?.id === myId && now - Date.parse(message.createdAt) < RECALL_WINDOW_MS
+
+export const replyRef = ({ id, seq, sender, type, content }: Message): ReplyRef => ({
+  id,
+  seq,
+  sender,
+  type,
+  preview: content?.slice(0, 100) ?? null,
+})
+
+export const mapMessages = (data: MessagesData, update: (m: Message) => Message): MessagesData => ({
+  ...data,
+  pages: data.pages.map((p) => ({ ...p, items: p.items.map(update) })),
+})
+
+/** message.recalled: xoá nội dung và cả phần trích dẫn trong các tin trả lời nó */
+export const applyRecall = (data: MessagesData, messageId: string) =>
+  mapMessages(data, (m) => {
+    if (m.id === messageId) return { ...m, recalled: true, content: null, replyTo: null, reactions: {}, myReaction: null }
+    return m.replyTo?.id === messageId ? { ...m, replyTo: { ...m.replyTo, preview: null } } : m
+  })
+
+export const recallPreview = (data: ConversationsData, conversationId: string, messageId: string) =>
+  mapConversation(data, conversationId, (c) =>
+    c.lastMessage?.id === messageId ? { ...c, lastMessage: { ...c.lastMessage, recalled: true, text: null } } : c,
+  )
+
+/** myReaction undefined: reaction của người khác, giữ nguyên của mình */
+export const applyReaction = (
+  data: MessagesData,
+  messageId: string,
+  reactions: Message['reactions'],
+  myReaction?: ReactionType | null,
+) =>
+  mapMessages(data, (m) =>
+    m.id === messageId ? { ...m, reactions, myReaction: myReaction === undefined ? m.myReaction : myReaction } : m,
+  )
+
+/** conversation.updated: thay tại chỗ; chỉ đưa lên đầu khi có tin mới hơn hoặc chưa có trong danh sách */
+export function replaceConversation(data: ConversationsData, conversation: Conversation): ConversationsData {
+  const current = data.pages.flatMap((p) => p.items).find((c) => c.id === conversation.id)
+  if (!current || conversation.lastSeq > current.lastSeq) return moveToTop(data, conversation)
+  return mapConversation(data, conversation.id, () => conversation)
+}
+
+export const removeConversation = (data: ConversationsData, id: string): ConversationsData => ({
+  ...data,
+  pages: data.pages.map((p) => ({ ...p, items: p.items.filter((c) => c.id !== id) })),
+})
+
+/**
+ * Trạng thái tin cuối của mình trong nhóm: ai đã xem tới đó, nếu chưa ai thì đã nhận (bất kỳ ai) hay mới gửi.
+ * Người vào nhóm sau tin đó không thấy tin nên không được tính.
+ */
+export function groupReceipt(message: Message, members: Member[], myId: string | undefined) {
+  const others = members.filter((m) => m.user.id !== myId && Date.parse(m.joinedAt) <= Date.parse(message.createdAt))
+  const readers = others.filter((m) => m.lastReadSeq >= message.seq)
+  const status: 'delivered' | 'sent' = others.some((m) => m.lastDeliveredSeq >= message.seq) ? 'delivered' : 'sent'
+  return { readers, status }
 }

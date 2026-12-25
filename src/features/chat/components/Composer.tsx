@@ -1,10 +1,11 @@
-import { SendHorizontal, Smile } from 'lucide-react'
+import { Reply, SendHorizontal, Smile, X } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useCountdown } from '@/hooks/use-countdown'
 import { useOutbox } from '@/stores/outbox'
+import type { ReplyRef } from '@/types/api'
 
 import { MAX_CONTENT } from '../logic'
 import { sendMessage } from '../send'
@@ -15,17 +16,30 @@ const EMOJIS = ['😀', '😁', '😂', '🤣', '😊', '😍', '😘', '😎', 
 const iconButton =
   'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
 
-export function Composer({ conversationId }: { conversationId: string }) {
+export function Composer({
+  conversationId,
+  replyTo,
+  onClearReply,
+}: {
+  conversationId: string
+  replyTo: ReplyRef | null
+  onClearReply: () => void
+}) {
   const { t } = useTranslation('chat')
   const [text, setText] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const locked = useCountdown(useOutbox((s) => s.blockedUntil))
   const canSend = text.trim().length > 0 && locked === 0
 
+  useEffect(() => {
+    if (replyTo?.id) input.current?.focus()
+  }, [replyTo?.id])
+
   const submit = () => {
     if (!canSend) return
-    sendMessage(conversationId, text.trim())
+    sendMessage(conversationId, text.trim(), replyTo)
     setText('')
+    onClearReply()
     input.current?.focus()
   }
 
@@ -41,6 +55,17 @@ export function Composer({ conversationId }: { conversationId: string }) {
         <p role="status" className="px-3 pb-2 text-[0.8125rem] text-danger">
           {t('locked', { seconds: locked })}
         </p>
+      )}
+      {replyTo && (
+        <div className="mb-2 flex items-center gap-2.5 rounded-2xl bg-accent py-1.5 pr-1.5 pl-3 text-[0.8125rem]">
+          <Reply className="size-4 shrink-0 text-accent-ink" aria-hidden="true" />
+          <p className="min-w-0 grow truncate" role="status">
+            {t('reply.to', { name: replyTo.sender?.displayName ?? '' })}: {replyTo.preview}
+          </p>
+          <button type="button" aria-label={t('reply.cancel')} className={iconButton} onClick={onClearReply}>
+            <X className="size-4" />
+          </button>
+        </div>
       )}
       <div className="flex items-end gap-1.5 rounded-[1.75rem] border border-glass-border bg-glass-strong p-1.5 shadow-md focus-within:ring-3 focus-within:ring-ring">
         <Popover.Root>
@@ -81,6 +106,7 @@ export function Composer({ conversationId }: { conversationId: string }) {
           className="field-sizing-content max-h-32 min-w-0 grow resize-none bg-transparent px-1.5 py-2.5 leading-6 text-base outline-none md:text-sm"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
+            if (e.key === 'Escape' && replyTo) onClearReply()
             // isComposing: đang gõ dấu bằng bộ gõ thì Enter chỉ chốt chữ
             if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
             e.preventDefault()
