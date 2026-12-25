@@ -18,5 +18,6 @@
   },
   "cancel": "Huỷ",
   "loadError": "Không tải được danh sách.",
-  "retry": "Thử lại"
+  "retry": "Thử lại",
+  "close": "Đóng"
 }
