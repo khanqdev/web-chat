@@ -7,7 +7,7 @@ import { AuroraBackground } from '@/components/common/AuroraBackground'
 import { ConnectionBanner } from '@/components/common/ConnectionBanner'
 import { ThemeToggle } from '@/components/common/ThemeToggle'
 import { Toaster } from '@/components/ui/sonner'
-import { chatEventHandlers } from '@/features/chat'
+import { ChatPresence, chatEventHandlers } from '@/features/chat'
 import { friendEventHandlers, useIncomingRequestCount } from '@/features/friends'
 import { PushSession } from '@/features/notifications'
 import { useRealtime } from '@/lib/realtime'
@@ -84,6 +84,7 @@ export function AppShell() {
       </main>
       <Toaster />
       <PushSession />
+      <ChatPresence />
     </div>
   )
 }

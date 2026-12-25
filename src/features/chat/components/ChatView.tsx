@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { UserAvatar } from '@/components/common/UserAvatar'
+import { useTabFocused } from '@/hooks/use-tab-focused'
 import { ApiError } from '@/lib/http'
 import { publish } from '@/lib/realtime'
 import { useConnection } from '@/stores/connection'
@@ -15,24 +16,6 @@ import { replyRef } from '../logic'
 import { Composer } from './Composer'
 import { GroupPanel } from './GroupPanel'
 import { MessageList } from './MessageList'
-
-/** Tab đang hiện và đang được focus (điều kiện để tính "đã xem", M3-03) */
-function useTabFocused() {
-  const read = () => document.visibilityState === 'visible' && document.hasFocus()
-  const [focused, setFocused] = useState(read)
-  useEffect(() => {
-    const update = () => setFocused(read())
-    window.addEventListener('focus', update)
-    window.addEventListener('blur', update)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      window.removeEventListener('focus', update)
-      window.removeEventListener('blur', update)
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
-  return focused
-}
 
 function Back() {
   const { t } = useTranslation('chat')
