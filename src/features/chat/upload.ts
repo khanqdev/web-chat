@@ -42,6 +42,28 @@ function put(ticket: UploadTicket, body: Blob, signal?: AbortSignal, onProgress?
   })
 }
 
+/** API giới hạn 60 request/phút mỗi IP, mỗi file tốn 2 request: gặp 429 thì chờ đúng Retry-After rồi gọi lại */
+async function api<T>(path: string, options: Parameters<typeof http>[1] & { signal?: AbortSignal }): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await http<T>(path, options)
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 429) || attempt >= 5) throw error
+      await sleep((Number(error.details.retryAfterSec) || 5) * 1000, options.signal)
+    }
+  }
+}
+
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    signal?.throwIfAborted()
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('Aborted', 'AbortError'))
+    })
+  })
+
 export async function uploadFile(
   file: File,
   purpose: UploadPurpose,
@@ -50,11 +72,11 @@ export async function uploadFile(
 ): Promise<Attachment> {
   const body = await downscale(file)
   if (body.size > (purpose === 'group_avatar' ? MAX_AVATAR_SIZE : MAX_FILE_SIZE)) throw new ApiError(413, 'FILE_TOO_LARGE')
-  const ticket = await http<UploadTicket>('/uploads', {
+  const ticket = await api<UploadTicket>('/uploads', {
     method: 'POST',
     body: { fileName: file.name, mimeType: file.type || 'application/octet-stream', size: body.size, purpose },
     signal,
   })
   await put(ticket, body, signal, onProgress)
-  return http<Attachment>(`/uploads/${ticket.fileId}/complete`, { method: 'POST', signal })
+  return api<Attachment>(`/uploads/${ticket.fileId}/complete`, { method: 'POST', signal })
 }

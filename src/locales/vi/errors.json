@@ -29,5 +29,5 @@
   "FILE_TOO_LARGE": "File quá lớn (tối đa 100 MB, ảnh nhóm 5 MB).",
   "FILE_TYPE_BLOCKED": "Loại file này bị chặn.",
   "UPLOAD_NOT_FOUND": "Tải lên chưa hoàn tất. Hãy thử lại.",
-  "FILE_MISMATCH": "File tải lên không khớp. Hãy thử lại."
+  "FILE_MISMATCH": "Nội dung file không khớp với loại file đã khai báo."
 }

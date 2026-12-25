@@ -219,8 +219,8 @@ function Unsent({ message }: { message: Outgoing }) {
   const failed = message.status === 'failed'
   const code = message.error?.code
   const reason = message.error && code !== ACK_TIMEOUT ? errorMessage(new ApiError(0, code!, message.error.details)) : null
-  // File quá lớn hoặc bị chặn thì gửi lại cũng vô ích
-  const retryable = code !== 'FILE_TOO_LARGE' && code !== 'FILE_TYPE_BLOCKED'
+  // File quá lớn, bị chặn hoặc sai loại thì gửi lại cũng vô ích
+  const retryable = code !== 'FILE_TOO_LARGE' && code !== 'FILE_TYPE_BLOCKED' && code !== 'FILE_MISMATCH'
   const percent = Math.round((message.progress ?? 0) * 100)
   const linkButton = 'cursor-pointer rounded-sm font-semibold underline outline-none focus-visible:ring-3 focus-visible:ring-ring'
 

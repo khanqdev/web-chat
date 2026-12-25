@@ -25,6 +25,8 @@ import { uploadFile } from './upload'
 const ACK_TIMEOUT_MS = 10_000
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const uploads = new Map<string, AbortController>()
+/** Tải lên lần lượt từng tin để không chạm giới hạn request của API */
+let uploadQueue = Promise.resolve()
 
 function clearTimer(clientMsgId: string) {
   clearTimeout(timers.get(clientMsgId))
@@ -60,9 +62,16 @@ function flush() {
 const patchItem = (clientMsgId: string, patch: Partial<Outgoing>) =>
   setItems((items) => items.map((m) => (m.clientMsgId === clientMsgId ? { ...m, ...patch } : m)))
 
-async function upload(clientMsgId: string, files: File[]) {
+function upload(clientMsgId: string, files: File[]) {
+  // Đăng ký ngay để huỷ được cả khi còn đang chờ lượt
   const controller = new AbortController()
   uploads.set(clientMsgId, controller)
+  uploadQueue = uploadQueue.then(() => runUpload(clientMsgId, files, controller))
+}
+
+/** Không bao giờ reject để hàng đợi không bị đứt */
+async function runUpload(clientMsgId: string, files: File[], controller: AbortController) {
+  if (controller.signal.aborted) return
   const total = files.reduce((sum, f) => sum + f.size, 0) || 1
   try {
     const fileIds: string[] = []
@@ -97,7 +106,7 @@ function enqueue(conversationId: string, content: string, replyTo: ReplyRef | nu
     status: files ? 'uploading' : 'queued',
   }
   setItems((items) => [...items, item])
-  if (files) void upload(clientMsgId, files)
+  if (files) upload(clientMsgId, files)
   else flush()
 }
 
@@ -114,7 +123,7 @@ export function retryMessage(clientMsgId: string) {
   if (!item) return
   const reupload = item.files && !item.fileIds
   patchItem(clientMsgId, { status: reupload ? 'uploading' : 'queued', error: undefined, progress: undefined })
-  if (reupload) void upload(clientMsgId, item.files!)
+  if (reupload) upload(clientMsgId, item.files!)
   else flush()
 }
 
