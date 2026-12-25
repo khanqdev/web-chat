@@ -61,7 +61,10 @@ let refreshing: Promise<AuthResponse> | null = null
 export function refreshSession(): Promise<AuthResponse> {
   refreshing ??= (async () => {
     try {
-      const res = await send('/auth/refresh', { method: 'POST', anonymous: true })
+      // Xếp hàng giữa các tab: chúng dùng chung cookie, gọi cùng lúc thì token vừa xoay vòng làm tab đến sau bị đăng xuất
+      const call = () => send('/auth/refresh', { method: 'POST', anonymous: true })
+      // navigator.locks chỉ có trên https hoặc localhost
+      const res = await (navigator.locks ? navigator.locks.request('auth-refresh', call) : call())
       if (!res.ok) throw await toApiError(res)
       const auth = (await res.json()) as AuthResponse
       useSession.getState().setSession(auth)
