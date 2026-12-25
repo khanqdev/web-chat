@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { MessageButton } from '@/features/chat'
 import type { UserSearchResult } from '@/types/api'
 
 import { useAcceptRequest, useDeclineRequest, useSendRequest, useWithdrawRequest } from '../api'
@@ -21,7 +22,12 @@ export function RelationAction({ result }: { result: UserSearchResult }) {
 
   switch (relation) {
     case 'friend':
-      return <span className={chip}>{t('relation.friends')}</span>
+      return (
+        <>
+          <span className={chip}>{t('relation.friends')}</span>
+          <MessageButton userId={user.id} name={name} />
+        </>
+      )
     case 'self':
       return <span className={chip}>{t('relation.self')}</span>
     case 'outgoing_request':
@@ -64,10 +70,13 @@ export function RelationAction({ result }: { result: UserSearchResult }) {
       )
     case 'none':
       return (
-        <Button variant="gradient" size="sm" disabled={pending} onClick={() => send.mutate(user.id)}>
-          {send.isPending && <Loader2 className="animate-spin" />}
-          {t('relation.add')}
-        </Button>
+        <>
+          <MessageButton userId={user.id} name={name} />
+          <Button variant="gradient" size="sm" disabled={pending} onClick={() => send.mutate(user.id)}>
+            {send.isPending && <Loader2 className="animate-spin" />}
+            {t('relation.add')}
+          </Button>
+        </>
       )
   }
 }

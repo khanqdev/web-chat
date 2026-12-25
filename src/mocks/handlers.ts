@@ -3,6 +3,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { decodeIdToken } from '@/lib/google-identity'
 import type { AuthResponse, Me, RegisterRequest, RegisterResponse } from '@/types/api'
 
+import { chatHandlers } from './chat'
 import { DEMO_ACCOUNT, demoUser, makeUser, MOCK_OTP } from './data'
 import { friendHandlers } from './friends'
 import { userHandlers } from './users'
@@ -240,4 +241,5 @@ export const handlers = [
 
   ...userHandlers,
   ...friendHandlers,
+  ...chatHandlers,
 ]

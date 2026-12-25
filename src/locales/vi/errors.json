@@ -14,5 +14,8 @@
   "NOT_FOUND": "Không tìm thấy. Có thể nội dung này đã được xử lý.",
   "ALREADY_FRIENDS": "Hai bạn đã là bạn bè.",
   "REQUEST_EXISTS": "Đã có lời mời kết bạn đang chờ.",
-  "FRIEND_REQUEST_LIMIT": "Bạn đã đạt giới hạn lời mời kết bạn trong ngày. Hãy thử lại vào ngày mai."
+  "FRIEND_REQUEST_LIMIT": "Bạn đã đạt giới hạn lời mời kết bạn trong ngày. Hãy thử lại vào ngày mai.",
+  "NOT_MEMBER": "Bạn không thuộc cuộc trò chuyện này.",
+  "MESSAGING_RESTRICTED": "Người này không nhận tin nhắn từ bạn.",
+  "USER_BLOCKED": "Bạn đã chặn người này. Hãy bỏ chặn để nhắn tin."
 }

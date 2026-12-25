@@ -44,8 +44,6 @@
     "retryIn": "Bạn đã đạt giới hạn lời mời kết bạn. Hãy thử lại sau khoảng {{hours}} giờ."
   },
   "nowFriends": "Hai bạn đã là bạn bè",
-  "loadError": "Không tải được danh sách.",
-  "retry": "Thử lại",
   "aria": {
     "acceptFrom": "Đồng ý lời mời của {{name}}",
     "declineFrom": "Từ chối lời mời của {{name}}",

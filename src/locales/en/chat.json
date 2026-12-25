@@ -1,0 +1,31 @@
+{
+  "title": "Messages",
+  "listLabel": "Conversations",
+  "empty": "No conversations yet.",
+  "emptyCta": "Pick someone to message",
+  "loadMore": "Load more",
+  "you": "You: {{text}}",
+  "unread": "{{count}} unread messages",
+  "pick": "Select a conversation to start.",
+  "back": "Back to conversations",
+  "message": "Message",
+  "messageTo": "Message {{name}}",
+  "log": "Messages with {{name}}",
+  "loading": "Loading...",
+  "noMessages": "No messages yet. Say hello!",
+  "older": "Load older messages",
+  "olderError": "Could not load older messages. Try again",
+  "composer": "Message text",
+  "placeholder": "Type a message...",
+  "send": "Send",
+  "emoji": "Insert emoji",
+  "locked": "You are sending too fast. Try again in {{seconds}} seconds.",
+  "status": {
+    "sending": "Sending",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "read": "Seen",
+    "failed": "Not sent",
+    "retry": "Resend"
+  }
+}

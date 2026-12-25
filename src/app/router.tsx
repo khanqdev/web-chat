@@ -1,13 +1,13 @@
 import { createBrowserRouter, redirect, type LoaderFunctionArgs } from 'react-router'
 
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyOtpPage } from '@/features/auth'
+import { ChatPage } from '@/features/chat'
 import { ContactsPage } from '@/features/friends'
 import { ProfilePage } from '@/features/profile'
 import { refreshSession } from '@/lib/http'
 import { useSession } from '@/stores/session'
 
 import { AppShell } from './AppShell'
-import { HomePage } from './HomePage'
 
 // Chưa có phiên → thử /auth/refresh (cookie httpOnly), lỗi thì về /login
 async function requireAuth({ request }: LoaderFunctionArgs) {
@@ -43,7 +43,8 @@ export const createAppRouter = () =>
       loader: requireAuth,
       element: <AppShell />,
       children: [
-        { path: '/', element: <HomePage /> },
+        { path: '/', element: <ChatPage /> },
+        { path: '/c/:conversationId', element: <ChatPage /> },
         { path: '/contacts/:tab?', element: <ContactsPage /> },
         { path: '/settings', loader: () => redirect('/settings/profile') },
         { path: '/settings/profile', element: <ProfilePage /> },

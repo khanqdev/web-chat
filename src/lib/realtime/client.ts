@@ -8,13 +8,15 @@ export type TransportStatus = 'connecting' | 'connected' | 'disconnected'
 
 export type Transport = {
   start: (callbacks: { onStatus: (status: TransportStatus) => void; onEvent: (event: RealtimeEvent) => void }) => void
+  /** false nếu đang mất kết nối (không xếp hàng ở đây) */
+  send: (destination: string, body: unknown) => boolean
   stop: () => void
 }
 
 const wsUrl = () =>
   import.meta.env.VITE_WS_URL ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
 
-/** Một kết nối STOMP tới /ws (contract mục 3); chỉ subscribe /user/queue/events ở S4 */
+/** Một kết nối STOMP tới /ws (contract mục 3); acks được đưa vào cùng luồng sự kiện với type 'ack' */
 export function createStompTransport(): Transport {
   let client: Client | null = null
 
@@ -32,14 +34,18 @@ export function createStompTransport(): Transport {
           c.connectHeaders = { Authorization: `Bearer ${useSession.getState().accessToken}` }
         },
         onConnect: () => {
+          const listen = (destination: string, toEvent: (body: unknown) => RealtimeEvent) =>
+            client?.subscribe(destination, (message) => {
+              try {
+                onEvent(toEvent(JSON.parse(message.body)))
+              } catch {
+                // frame không phải JSON hợp lệ: bỏ qua
+              }
+            })
+          listen('/user/queue/events', (body) => body as RealtimeEvent)
+          listen('/user/queue/acks', (data) => ({ type: 'ack', ts: new Date().toISOString(), data }))
+          // Báo sau khi đã subscribe để tin gửi ngay không mất ack
           onStatus('connected')
-          client?.subscribe('/user/queue/events', (message) => {
-            try {
-              onEvent(JSON.parse(message.body) as RealtimeEvent)
-            } catch {
-              // frame không phải JSON hợp lệ: bỏ qua
-            }
-          })
         },
         onWebSocketClose: () => onStatus('disconnected'),
         onWebSocketError: () => onStatus('disconnected'),
@@ -52,6 +58,11 @@ export function createStompTransport(): Transport {
       })
       onStatus('connecting')
       client.activate()
+    },
+    send(destination, body) {
+      if (!client?.connected) return false
+      client.publish({ destination, body: JSON.stringify(body) })
+      return true
     },
     stop() {
       void client?.deactivate()

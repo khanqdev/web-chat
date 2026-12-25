@@ -1,3 +1,4 @@
+import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -6,8 +7,6 @@ import { Button } from '@/components/ui/button'
 import { timeAgo } from '@/lib/time'
 
 import { useAcceptRequest, useDeclineRequest, useFriendRequests, useWithdrawRequest } from '../api'
-import { SkeletonRows } from './FriendList'
-import { ListError } from './ListError'
 
 function Section({ direction }: { direction: 'incoming' | 'outgoing' }) {
   const { t, i18n } = useTranslation('friends')
