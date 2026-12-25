@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import type { Message, ReactionType, ReplyRef } from '@/types/api'
 
 import { canRecall, REACTIONS } from '../logic'
+import { Attachments } from './Attachments'
 import { mineBubble, theirBubble } from './bubbles'
 
 const REACTION_TYPES = Object.keys(REACTIONS) as ReactionType[]
@@ -58,6 +59,7 @@ export function MessageItem({
       <div className={cn('flex min-w-0 flex-col', mine ? 'items-end' : 'items-start')}>
         <div className={mine ? mineBubble : theirBubble}>
           {m.replyTo && <Quote reply={m.replyTo} mine={mine} />}
+          {m.attachments?.length > 0 && <Attachments items={m.attachments} mine={mine} />}
           {m.content}
         </div>
         {shown.length > 0 && (

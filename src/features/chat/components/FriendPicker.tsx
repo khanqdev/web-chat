@@ -5,8 +5,7 @@ import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { PersonRow } from '@/components/common/PersonRow'
 import { Input } from '@/components/ui/input'
 import { useFriends } from '@/features/friends'
-
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
+import { plain } from '@/lib/utils'
 
 /** Chọn nhiều bạn bè, lọc theo tên (không phân biệt dấu) */
 export function FriendPicker({

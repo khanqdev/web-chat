@@ -56,13 +56,28 @@
   },
   "system": {
     "group": {
-      "created": "{{actor}} created the group"
+      "created": "{{actor}} created the group",
+      "renamed": "{{actor}} renamed the group to “{{newName}}”",
+      "nameReset": "{{actor}} removed the group name",
+      "avatarChanged": "{{actor}} changed the group photo",
+      "dissolved": "{{actor}} dissolved the group"
     },
     "member": {
       "added": "{{actor}} added {{targets}}",
-      "removed": "{{actor}} removed {{targets}}"
+      "removed": "{{actor}} removed {{targets}}",
+      "left": "{{actor}} left the group"
     },
-    "other": "The group was updated"
+    "other": "The group was updated",
+    "owner": {
+      "transferred": "{{actor}} made {{targets}} the group owner"
+    }
+  },
+  "search": {
+    "label": "Search friends and groups",
+    "friends": "Friends",
+    "groups": "Groups",
+    "found": "{{count}} results",
+    "none": "No results."
   },
   "group": {
     "create": "New group",
@@ -82,6 +97,37 @@
     "removeName": "Remove {{name}} from the group",
     "removeTitle": "Remove member?",
     "removeBody": "{{name}} will no longer receive new messages from this group.",
-    "removedNotice": "You were removed from this group. You can only read what was already loaded."
+    "removedNotice": "You were removed from this group. You can only read what was already loaded.",
+    "rename": "Group name",
+    "save": "Save",
+    "changeAvatar": "Change group photo",
+    "leave": "Leave group",
+    "leaveTitle": "Leave group?",
+    "leaveBody": "You will no longer receive new messages from this group.",
+    "leaveTransferBody": "{{name}} will become the owner. You will no longer receive new messages from this group.",
+    "chooseOwner": "Choose a new owner before leaving",
+    "dissolve": "Dissolve group",
+    "dissolveTitle": "Dissolve this group?",
+    "dissolveBody": "Nobody will be able to send messages in it anymore. History stays readable.",
+    "continue": "Continue",
+    "dissolveFinalTitle": "Confirm one more time",
+    "dissolveFinalBody": "Dissolve “{{name}}”. This cannot be undone.",
+    "leftNotice": "You left this group. You can only read what was already loaded.",
+    "dissolvedNotice": "This group was dissolved. You can only read its history."
+  },
+  "attach": {
+    "action": "Attach files",
+    "pending": "Files to send",
+    "drop": "Drop files here to send",
+    "remove": "Remove {{name}}",
+    "open": "Open image {{name}}",
+    "download": "Download {{name}} ({{size}})",
+    "uploading": "Uploading",
+    "cancel": "Cancel",
+    "discard": "Discard",
+    "preview": {
+      "image": "[Photo]",
+      "file": "[File]"
+    }
   }
 }

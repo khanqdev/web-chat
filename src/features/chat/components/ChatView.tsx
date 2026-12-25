@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { UserAvatar } from '@/components/common/UserAvatar'
+import { useTabFocused } from '@/hooks/use-tab-focused'
 import { ApiError } from '@/lib/http'
 import { publish } from '@/lib/realtime'
 import { useConnection } from '@/stores/connection'
@@ -15,24 +16,6 @@ import { replyRef } from '../logic'
 import { Composer } from './Composer'
 import { GroupPanel } from './GroupPanel'
 import { MessageList } from './MessageList'
-
-/** Tab đang hiện và đang được focus (điều kiện để tính "đã xem", M3-03) */
-function useTabFocused() {
-  const read = () => document.visibilityState === 'visible' && document.hasFocus()
-  const [focused, setFocused] = useState(read)
-  useEffect(() => {
-    const update = () => setFocused(read())
-    window.addEventListener('focus', update)
-    window.addEventListener('blur', update)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      window.removeEventListener('focus', update)
-      window.removeEventListener('blur', update)
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
-  return focused
-}
 
 function Back() {
   const { t } = useTranslation('chat')
@@ -56,6 +39,8 @@ export function ChatView({ id }: { id: string }) {
   const connected = useConnection((s) => s.status === 'connected')
   const focused = useTabFocused()
   const [replyId, setReplyId] = useState<string | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const [dragging, setDragging] = useState(false)
   // NOT_MEMBER khi tải lại: bị xoá lúc đang mất kết nối nên không nhận được conversation.removed
   const removed =
     !!conversation.data?.removed || (conversation.error instanceof ApiError && conversation.error.code === 'NOT_MEMBER')
@@ -88,6 +73,9 @@ export function ChatView({ id }: { id: string }) {
   const c = conversation.data
   const name = c.peer?.displayName ?? c.name ?? ''
   const group = c.type === 'group'
+  const dissolved = c.status === 'dissolved'
+  const readOnly = removed || dissolved
+  const hasFiles = (e: React.DragEvent) => !readOnly && e.dataTransfer.types.includes('Files')
 
   return (
     <>
@@ -100,22 +88,52 @@ export function ChatView({ id }: { id: string }) {
         </div>
         {group && !removed && <GroupPanel conversation={c} />}
       </header>
-      <MessageList
-        name={name}
-        id={id}
-        query={messages}
-        group={group}
-        members={members.data ?? []}
-        readOnly={removed}
-        onReply={(m) => setReplyId(m.id)}
-      />
-      {removed ? (
-        <p role="status" className="shrink-0 border-t border-line p-4 text-center text-sm text-muted-foreground">
-          {t('group.removedNotice')}
-        </p>
-      ) : (
-        <Composer conversationId={id} replyTo={replying ? replyRef(replying) : null} onClearReply={() => setReplyId(null)} />
-      )}
+      <div
+        className="relative flex min-h-0 grow flex-col"
+        onDragOver={(e) => {
+          if (!hasFiles(e)) return
+          e.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
+        }}
+        onDrop={(e) => {
+          if (!hasFiles(e)) return
+          e.preventDefault()
+          setDragging(false)
+          const dropped = [...e.dataTransfer.files]
+          setFiles((current) => [...current, ...dropped])
+        }}
+      >
+        <MessageList
+          name={name}
+          id={id}
+          query={messages}
+          group={group}
+          members={members.data ?? []}
+          readOnly={readOnly}
+          onReply={(m) => setReplyId(m.id)}
+        />
+        {readOnly ? (
+          <p role="status" className="shrink-0 border-t border-line p-4 text-center text-sm text-muted-foreground">
+            {t(dissolved ? 'group.dissolvedNotice' : c.removed === 'left' ? 'group.leftNotice' : 'group.removedNotice')}
+          </p>
+        ) : (
+          <Composer
+            conversationId={id}
+            replyTo={replying ? replyRef(replying) : null}
+            onClearReply={() => setReplyId(null)}
+            files={files}
+            onFiles={setFiles}
+          />
+        )}
+        {dragging && (
+          <p className="pointer-events-none absolute inset-2 grid place-items-center rounded-2xl border-2 border-dashed border-primary bg-background/90 font-semibold">
+            {t('attach.drop')}
+          </p>
+        )}
+      </div>
     </>
   )
 }

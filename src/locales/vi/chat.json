@@ -56,13 +56,28 @@
   },
   "system": {
     "group": {
-      "created": "{{actor}} đã tạo nhóm"
+      "created": "{{actor}} đã tạo nhóm",
+      "renamed": "{{actor}} đã đổi tên nhóm thành “{{newName}}”",
+      "nameReset": "{{actor}} đã bỏ tên nhóm",
+      "avatarChanged": "{{actor}} đã đổi ảnh nhóm",
+      "dissolved": "{{actor}} đã giải tán nhóm"
     },
     "member": {
       "added": "{{actor}} đã thêm {{targets}} vào nhóm",
-      "removed": "{{actor}} đã xoá {{targets}} khỏi nhóm"
+      "removed": "{{actor}} đã xoá {{targets}} khỏi nhóm",
+      "left": "{{actor}} đã rời nhóm"
     },
-    "other": "Nhóm vừa được cập nhật"
+    "other": "Nhóm vừa được cập nhật",
+    "owner": {
+      "transferred": "{{actor}} đã chuyển quyền trưởng nhóm cho {{targets}}"
+    }
+  },
+  "search": {
+    "label": "Tìm bạn bè, nhóm",
+    "friends": "Bạn bè",
+    "groups": "Nhóm",
+    "found": "{{count}} kết quả",
+    "none": "Không tìm thấy kết quả."
   },
   "group": {
     "create": "Tạo nhóm mới",
@@ -82,6 +97,37 @@
     "removeName": "Xoá {{name}} khỏi nhóm",
     "removeTitle": "Xoá thành viên?",
     "removeBody": "{{name}} sẽ không nhận được tin mới của nhóm.",
-    "removedNotice": "Bạn đã bị xoá khỏi nhóm. Bạn chỉ có thể xem các tin đã tải."
+    "removedNotice": "Bạn đã bị xoá khỏi nhóm. Bạn chỉ có thể xem các tin đã tải.",
+    "rename": "Tên nhóm",
+    "save": "Lưu",
+    "changeAvatar": "Đổi ảnh nhóm",
+    "leave": "Rời nhóm",
+    "leaveTitle": "Rời nhóm?",
+    "leaveBody": "Bạn sẽ không nhận được tin mới của nhóm.",
+    "leaveTransferBody": "{{name}} sẽ làm trưởng nhóm. Bạn sẽ không nhận được tin mới của nhóm.",
+    "chooseOwner": "Chọn trưởng nhóm mới trước khi rời",
+    "dissolve": "Giải tán nhóm",
+    "dissolveTitle": "Giải tán nhóm?",
+    "dissolveBody": "Mọi thành viên sẽ không thể nhắn tin trong nhóm nữa. Lịch sử vẫn xem được.",
+    "continue": "Tiếp tục",
+    "dissolveFinalTitle": "Xác nhận lần cuối",
+    "dissolveFinalBody": "Giải tán “{{name}}”. Không thể hoàn tác.",
+    "leftNotice": "Bạn đã rời nhóm. Bạn chỉ có thể xem các tin đã tải.",
+    "dissolvedNotice": "Nhóm đã giải tán. Bạn chỉ có thể xem lịch sử."
+  },
+  "attach": {
+    "action": "Đính kèm file",
+    "pending": "File chờ gửi",
+    "drop": "Thả file vào đây để gửi",
+    "remove": "Bỏ {{name}}",
+    "open": "Mở ảnh {{name}}",
+    "download": "Tải {{name}} ({{size}})",
+    "uploading": "Đang tải lên",
+    "cancel": "Huỷ",
+    "discard": "Bỏ",
+    "preview": {
+      "image": "[Ảnh]",
+      "file": "[File]"
+    }
   }
 }

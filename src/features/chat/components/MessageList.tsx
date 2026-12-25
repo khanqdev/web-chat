@@ -16,7 +16,8 @@ import type { Member, Message, SystemEvent } from '@/types/api'
 
 import { useReact, useRecall, type useMessages } from '../api'
 import { ACK_TIMEOUT, groupReceipt, receiptStatus, type Outgoing } from '../logic'
-import { retryMessage } from '../send'
+import { cancelMessage, retryMessage } from '../send'
+import { LocalFiles } from './Attachments'
 import { mineBubble } from './bubbles'
 import { MessageItem, Quote } from './MessageItem'
 
@@ -191,9 +192,11 @@ export function MessageList({
 function SystemLine({ system }: { system: SystemEvent }) {
   const { t, i18n } = useTranslation('chat')
   const targets = new Intl.ListFormat(i18n.language).format(system.targets.map((u) => u.displayName))
+  const { newName } = system.data
+  const event = system.event === 'group.renamed' && !newName ? 'group.nameReset' : system.event
   return (
     <p className="my-1 self-center px-3 text-center text-xs text-muted-foreground">
-      {t(`system.${system.event}`, { actor: system.actor.displayName, targets, defaultValue: t('system.other') })}
+      {t(`system.${event}`, { actor: system.actor.displayName, targets, newName, defaultValue: t('system.other') })}
     </p>
   )
 }
@@ -214,27 +217,47 @@ function Readers({ readers }: { readers: Member[] }) {
 function Unsent({ message }: { message: Outgoing }) {
   const { t } = useTranslation('chat')
   const failed = message.status === 'failed'
-  const reason =
-    message.error && message.error.code !== ACK_TIMEOUT
-      ? errorMessage(new ApiError(0, message.error.code, message.error.details))
-      : null
+  const code = message.error?.code
+  const reason = message.error && code !== ACK_TIMEOUT ? errorMessage(new ApiError(0, code!, message.error.details)) : null
+  // File quá lớn, bị chặn hoặc sai loại thì gửi lại cũng vô ích
+  const retryable = code !== 'FILE_TOO_LARGE' && code !== 'FILE_TYPE_BLOCKED' && code !== 'FILE_MISMATCH'
+  const percent = Math.round((message.progress ?? 0) * 100)
+  const linkButton = 'cursor-pointer rounded-sm font-semibold underline outline-none focus-visible:ring-3 focus-visible:ring-ring'
 
   return (
     <div className="flex flex-col items-end gap-1">
       <div className={cn(mineBubble, 'max-w-[min(28.75rem,85%)] opacity-60')}>
         {message.replyTo && <Quote reply={message.replyTo} mine />}
+        {message.files && <LocalFiles files={message.files} />}
         {message.content}
       </div>
       {failed ? (
         <p role="alert" className="max-w-[85%] text-right text-xs text-danger">
           {t('status.failed')}
-          {reason && `. ${reason}`} ·{' '}
-          <button
-            type="button"
-            className="cursor-pointer rounded-sm font-semibold underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
-            onClick={() => retryMessage(message.clientMsgId)}
-          >
-            {t('status.retry')}
+          {reason && `. ${reason}`}
+          {retryable && (
+            <>
+              {' · '}
+              <button type="button" className={linkButton} onClick={() => retryMessage(message.clientMsgId)}>
+                {t('status.retry')}
+              </button>
+            </>
+          )}
+          {message.files && (
+            <>
+              {' · '}
+              <button type="button" className={linkButton} onClick={() => cancelMessage(message.clientMsgId)}>
+                {t('attach.discard')}
+              </button>
+            </>
+          )}
+        </p>
+      ) : message.status === 'uploading' ? (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <progress className="h-1.5 w-32 accent-primary" max={100} value={percent} aria-label={t('attach.uploading')} />
+          <span aria-hidden="true">{percent}%</span>
+          <button type="button" className={linkButton} onClick={() => cancelMessage(message.clientMsgId)}>
+            {t('attach.cancel')}
           </button>
         </p>
       ) : (

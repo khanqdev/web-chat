@@ -23,5 +23,11 @@
   "RECALL_WINDOW_EXPIRED": "Messages can only be recalled within 24 hours.",
   "GROUP_TOO_SMALL": "A group needs at least 3 people.",
   "GROUP_FULL": "A group can have at most 100 people.",
-  "NOT_FRIENDS": "You can only add friends to a group."
+  "NOT_FRIENDS": "You can only add friends to a group.",
+  "OWNER_MUST_TRANSFER": "Choose a new owner before leaving.",
+  "CONVERSATION_DISSOLVED": "This group was dissolved.",
+  "FILE_TOO_LARGE": "The file is too large (100 MB max, 5 MB for group photos).",
+  "FILE_TYPE_BLOCKED": "This file type is blocked.",
+  "UPLOAD_NOT_FOUND": "The upload did not finish. Please try again.",
+  "FILE_MISMATCH": "The file content does not match its type."
 }

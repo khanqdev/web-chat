@@ -73,6 +73,8 @@ export function createMockTransport(): Transport {
     send(destination, body) {
       const me = useSession.getState().user
       if (dropped || !me) return false
+      // Mock không gửi push nên không cần biết tab đang xem gì
+      if (destination === '/app/focus') return true
       const payload = body as { clientMsgId: string; conversationId: string; content: string; seq: number }
       // setTimeout giả lập độ trễ mạng
       setTimeout(() => {

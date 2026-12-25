@@ -7,6 +7,8 @@ import {
   applyRecall,
   applyReceipt,
   canRecall,
+  splitFiles,
+  messageType,
   failMessage,
   groupReceipt,
   nextToSend,
@@ -74,5 +76,10 @@ assert.deepEqual(order(removeConversation(list, 'c2')), ['c1'])
 // conversation.updated đã gồm tin hệ thống: message.new theo sau không được đếm chưa đọc lần nữa
 const updated = replaceConversation(list, conv('c1', 3))
 assert.equal(applyMessage(updated, { ...msg(3), sender: null }, 'me'), updated)
+
+const f = (name, type) => ({ name, type })
+const picked = [...Array.from({ length: 21 }, (_, i) => f(`${i}.png`, 'image/png')), f('a.pdf', 'application/pdf'), f('x.svg', 'image/svg+xml')]
+assert.deepEqual(splitFiles(picked).map((g) => [g.length, messageType(g)]), [[20, 'image'], [1, 'image'], [1, 'file'], [1, 'file']])
+assert.equal(messageType(undefined), 'text')
 
 console.log('chat logic: ok')

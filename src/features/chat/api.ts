@@ -1,13 +1,14 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { errorMessage } from '@/lib/errors'
 import { http } from '@/lib/http'
 import { qk } from '@/lib/query-keys'
-import type { Conversation, Member, Message, MessagePage, Page, ReactionType } from '@/types/api'
+import type { Conversation, Member, Message, MessagePage, Page, ReactionType, SearchResult } from '@/types/api'
 
 import { patchList, patchMessages } from './cache'
-import { applyReaction, applyRecall, recallPreview, replaceConversation } from './logic'
+import { applyReaction, applyRecall, recallPreview, removeConversation, replaceConversation } from './logic'
+import { uploadFile } from './upload'
 
 export function useConversations() {
   return useInfiniteQuery({
@@ -41,6 +42,16 @@ export function useMembers(id: string) {
       const res = await http<Member[] | { items: Member[] }>(`/conversations/${id}/members`)
       return Array.isArray(res) ? res : res.items
     },
+  })
+}
+
+export function useSearch(q: string) {
+  return useQuery({
+    queryKey: qk.search(q),
+    queryFn: () => http<SearchResult>(`/search?q=${encodeURIComponent(q)}&limit=10`),
+    enabled: !!q,
+    // Giữ kết quả cũ khi đang gõ tiếp để không nháy
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -88,6 +99,53 @@ export function useRemoveMember(id: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: qk.members(id) })
       void qc.invalidateQueries({ queryKey: qk.conversation(id) })
+    },
+    onError: toastError,
+  })
+}
+
+export function useRenameGroup(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string) => http<Conversation>(`/conversations/${id}`, { method: 'PATCH', body: { name } }),
+    onSuccess: (conversation) => storeConversation(qc, conversation),
+    onError: toastError,
+  })
+}
+
+export function useGroupAvatar(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const { fileId } = await uploadFile(file, 'group_avatar')
+      return http<Conversation>(`/conversations/${id}`, { method: 'PATCH', body: { avatarFileId: fileId } })
+    },
+    onSuccess: (conversation) => storeConversation(qc, conversation),
+    onError: toastError,
+  })
+}
+
+export function useLeaveGroup(id: string, onLeft: () => void) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (newOwnerId: string | undefined) =>
+      http<void>(`/conversations/${id}/leave`, { method: 'POST', body: { newOwnerId } }),
+    onSuccess: () => {
+      qc.setQueryData<Conversation>(qk.conversation(id), (c) => c && { ...c, removed: 'left' })
+      patchList(qc, (list) => removeConversation(list, id))
+      onLeft()
+    },
+    onError: toastError,
+  })
+}
+
+export function useDissolveGroup(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => http<void>(`/conversations/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      qc.setQueryData<Conversation>(qk.conversation(id), (c) => c && { ...c, status: 'dissolved' })
+      void qc.invalidateQueries({ queryKey: qk.conversations })
     },
     onError: toastError,
   })
