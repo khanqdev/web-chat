@@ -48,7 +48,7 @@ Các bước:
    |---|---|
    | `VITE_API_BASE_URL` | `/api/v1` (mặc định; có thể bỏ trống) |
    | `VITE_GOOGLE_CLIENT_ID` | Client ID Google OAuth |
-   | `VITE_WS_URL` | `wss://<domain-backend>/ws-chat/websocket` |
+   | `VITE_WS_URL` | `wss://<domain-backend>/ws` |
 
    Không đặt `VITE_USE_MOCKS` (production gọi backend thật). Muốn bản demo chỉ có mock thì đặt `VITE_USE_MOCKS=true`.
 4. Google Cloud Console → OAuth client → **Authorized JavaScript origins**: thêm `https://<tên-dự-án>.vercel.app`.
