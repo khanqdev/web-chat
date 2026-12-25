@@ -69,3 +69,49 @@ export type UpdateMeRequest = { displayName?: string; bio?: string | null }
 
 /** Vỏ sự kiện trên /user/queue/events (contract mục 3.3) */
 export type RealtimeEvent = { type: string; ts: string; data: unknown }
+
+export type Message = {
+  id: string
+  conversationId: string
+  seq: number
+  clientMsgId: string | null
+  sender: UserSummary | null
+  type: 'text' | 'image' | 'video' | 'file' | 'system'
+  content: string | null
+  recalled: boolean
+  createdAt: string
+}
+
+export type MessagePreview = Pick<Message, 'id' | 'seq' | 'sender' | 'type' | 'recalled' | 'createdAt'> & {
+  text: string | null
+}
+
+export type Conversation = {
+  id: string
+  type: 'direct' | 'group'
+  name: string | null
+  avatarUrl: string | null
+  peer: UserSummary | null
+  memberCount: number
+  lastMessage: MessagePreview | null
+  lastSeq: number
+  me: { lastReadSeq: number; unreadCount: number; mutedUntil: string | null }
+  status: 'active' | 'dissolved'
+  updatedAt: string
+}
+
+export type Member = {
+  user: UserSummary
+  role: 'owner' | 'member'
+  joinedAt: string
+  lastReadSeq: number
+  lastDeliveredSeq: number
+}
+
+/** GET /conversations/{id}/messages: items theo seq tăng dần */
+export type MessagePage = { items: Message[]; hasMore: boolean }
+
+/** /user/queue/acks (contract mục 3.2) */
+export type MessageAck =
+  | { clientMsgId: string; ok: true; message: Message }
+  | { clientMsgId: string; ok: false; error: { code: string; details?: Record<string, unknown> } }
