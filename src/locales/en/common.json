@@ -6,6 +6,12 @@
   },
   "comingSoon": "This feature is under construction.",
   "backToLogin": "Back to sign in",
+  "push": {
+    "title": "Turn on message notifications?",
+    "body": "Get a browser notification for new messages while you are not looking at Web Chat.",
+    "enable": "Turn on",
+    "later": "Not now"
+  },
   "nav": {
     "messages": "Messages",
     "contacts": "Contacts",

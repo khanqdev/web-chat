@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 
+import { disablePush } from '@/features/notifications'
 import { http } from '@/lib/http'
 import { useSession } from '@/stores/session'
 import type { AuthResponse, RegisterRequest, RegisterResponse } from '@/types/api'
@@ -30,7 +31,11 @@ export function useGoogleLogin() {
 export function useLogout() {
   const clearSession = useSession((s) => s.clearSession)
   return useMutation({
-    mutationFn: () => http<void>('/auth/logout', { method: 'POST' }),
+    mutationFn: async () => {
+      // Huỷ push khi còn token, để tài khoản kế tiếp trên máy này không nhận thông báo của mình
+      await disablePush()
+      await http<void>('/auth/logout', { method: 'POST' })
+    },
     onSettled: () => {
       clearSession()
       // Không để Google tự chọn lại tài khoản vừa đăng xuất

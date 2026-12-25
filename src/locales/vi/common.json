@@ -6,6 +6,12 @@
   },
   "comingSoon": "Tính năng đang được xây dựng.",
   "backToLogin": "Quay lại đăng nhập",
+  "push": {
+    "title": "Bật thông báo tin nhắn?",
+    "body": "Nhận thông báo trên trình duyệt khi có tin mới lúc bạn không mở Web Chat.",
+    "enable": "Bật thông báo",
+    "later": "Để sau"
+  },
   "nav": {
     "messages": "Tin nhắn",
     "contacts": "Danh bạ",

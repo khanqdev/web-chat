@@ -6,6 +6,7 @@ import { GlassPanel } from '@/components/common/GlassPanel'
 import { ListError, SkeletonRows } from '@/components/common/ListState'
 import { UserAvatar } from '@/components/common/UserAvatar'
 import { Button } from '@/components/ui/button'
+import { PushPrompt } from '@/features/notifications'
 import { publish } from '@/lib/realtime'
 import { listTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
@@ -36,6 +37,7 @@ export function ConversationList({ activeId, className }: { activeId?: string; c
         <h1 className="grow text-[1.375rem] font-bold">{t('title')}</h1>
         <CreateGroupDialog />
       </div>
+      <PushPrompt />
       <nav aria-label={t('listLabel')} className="min-h-0 grow overflow-y-auto px-2 pb-2">
         {query.isPending ? (
           <div className="px-2">
